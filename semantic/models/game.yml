@@ -1,0 +1,167 @@
+# 游戏域语义模型（Dota 2 真实对局）
+# 表结构见 docs/data_model.md；指标卡由 metric_platform/build.py 生成。
+domain: game
+# 同义维度：多张表里同名且含义/取值域一致，查询用任一模型引用即可（编译器不 JOIN）
+shared_dimensions: [dt, game_mode, lobby_type]
+description: >
+  Dota 2 对局分析语义层。度量定义在 dwd 明细表上，保证任意粒度都可从明细重算；
+  hero/patch 为维表，通过多对一关系接入（foreign→primary），编译器据此保证不扇出。
+
+semantic_models:
+  - name: player_match
+    table: lake.dwd.dota_player_match
+    description: 玩家×对局明细（每场 10 行）
+    entities:
+      - {name: match, type: foreign, expr: match_id}
+      - {name: player, type: foreign, expr: account_id}
+      - {name: hero, type: foreign, expr: hero_id}
+      - {name: patch, type: foreign, expr: patch_key}
+    dimensions:
+      - {name: dt, type: time, expr: dt, grains: [day, week, month, quarter], description: 对局日期}
+      - {name: region, type: categorical, expr: region, description: 玩家所在大区（由账号国家映射）}
+      - {name: lane_role, type: categorical, expr: lane_role, description: 分路角色（1=优势路 2=中路 3=劣势路 4=游走）}
+      - {name: party_size, type: categorical, expr: party_size, description: 开黑人数（1=单排）}
+      - {name: game_mode, type: categorical, expr: game_mode, description: 游戏模式（1=全英雄选择, 22=征召）}
+      - {name: lobby_type, type: categorical, expr: lobby_type, description: 房间类型（7=排位）}
+      - {name: hero_id, type: categorical, expr: hero_id, description: 英雄 ID}
+    measures:
+      - {name: picks, agg: count, expr: "1", description: 选择人次（一行=一名玩家的一场比赛）}
+      - {name: wins, agg: sum, expr: "CASE WHEN win THEN 1 ELSE 0 END", description: 获胜人次}
+      - {name: losses, agg: sum, expr: "CASE WHEN win THEN 0 ELSE 1 END", description: 失败人次}
+      - {name: matches, agg: count_distinct, expr: match_id, description: 对局数（去重）}
+      - {name: players, agg: count_distinct, expr: account_id, description: 玩家数（去重）}
+      - {name: heroes, agg: count_distinct, expr: hero_id, description: 出场英雄数（去重）}
+      - {name: kills, agg: sum, expr: kills}
+      - {name: deaths, agg: sum, expr: deaths}
+      - {name: assists, agg: sum, expr: assists}
+      - {name: kda_num, agg: sum, expr: "kills + assists", description: (击杀+助攻) 之和，用于 KDA 比率}
+      - {name: gold, agg: sum, expr: gold_per_min, description: GPM 之和（近似经济总量）}
+      - {name: xp, agg: sum, expr: xp_per_min}
+      - {name: last_hits, agg: sum, expr: last_hits}
+      - {name: hero_damage, agg: sum, expr: hero_damage}
+      - {name: tower_damage, agg: sum, expr: tower_damage}
+      - {name: duration_s, agg: sum, expr: duration_s, description: 比赛时长之和（秒）}
+      - {name: avg_gpm, agg: avg, expr: gold_per_min}
+      - {name: avg_xpm, agg: avg, expr: xp_per_min}
+      - {name: avg_last_hits, agg: avg, expr: last_hits}
+      - {name: avg_level, agg: avg, expr: level}
+      - {name: avg_duration_s, agg: avg, expr: duration_s}
+      - {name: avg_party_size, agg: avg, expr: party_size}
+      - {name: radiant_wins, agg: sum, expr: "CASE WHEN win AND is_radiant THEN 1 ELSE 0 END"}
+      - {name: mid_lane_picks, agg: sum, expr: "CASE WHEN lane_role = 2 THEN 1 ELSE 0 END"}
+      - {name: ranked_picks, agg: sum, expr: "CASE WHEN lobby_type = 7 THEN 1 ELSE 0 END"}
+      - {name: ranked_wins, agg: sum, expr: "CASE WHEN lobby_type = 7 AND win THEN 1 ELSE 0 END"}
+
+  - name: hero
+    table: lake.dim.hero
+    description: 英雄维表
+    entities:
+      - {name: hero, type: primary, expr: hero_id}
+    dimensions:
+      - {name: hero_name, type: categorical, expr: hero_name}
+      - {name: primary_attr, type: categorical, expr: primary_attr, description: 主属性（str/agi/int/all）}
+      - {name: attack_type, type: categorical, expr: attack_type}
+      - {name: role, type: categorical, expr: role, description: 主定位（carry/support/...）}
+    measures:
+      - {name: hero_count, agg: count, expr: "1"}
+
+  - name: patch
+    table: lake.dim.patch
+    description: 版本维表（官方补丁日期，人工维护）
+    entities:
+      - {name: patch, type: primary, expr: patch_key}
+    dimensions:
+      - {name: patch_name, type: categorical, expr: patch_name}
+      - {name: release_dt, type: time, expr: release_date, grains: [day]}
+    measures:
+      - {name: patch_count, agg: count, expr: "1"}
+
+  - name: match
+    table: lake.dwd.dota_match
+    description: 对局粒度明细
+    entities:
+      - {name: match, type: primary, expr: match_id}
+      - {name: patch, type: foreign, expr: patch_key}
+    dimensions:
+      - {name: dt, type: time, expr: dt, grains: [day, week, month]}
+      - {name: game_mode, type: categorical, expr: game_mode}
+      - {name: lobby_type, type: categorical, expr: lobby_type}
+    measures:
+      - {name: match_count, agg: count_distinct, expr: match_id}
+      - {name: avg_match_duration_s, agg: avg, expr: duration_s}
+      - {name: radiant_win_count, agg: sum, expr: "CASE WHEN radiant_win THEN 1 ELSE 0 END"}
+
+metrics:
+  # ---------------- 规模与胜负 ----------------
+  - {name: picks, type: simple, measure: player_match.picks, owner: game-analytics, format: number, tier: core,
+     description: "英雄被选择的人次（一场对局 10 人次）", tags: [volume]}
+  - {name: wins, type: simple, measure: player_match.wins, owner: game-analytics, format: number, tier: core}
+  - {name: losses, type: simple, measure: player_match.losses, owner: game-analytics, format: number}
+  - {name: matches, type: simple, measure: player_match.matches, owner: game-analytics, format: number, tier: core,
+     description: "去重对局数"}
+  - {name: active_players, type: simple, measure: player_match.players, owner: game-analytics, format: number,
+     tier: core, description: "有对局的去重玩家数（DAU 口径）"}
+  - {name: distinct_heroes, type: simple, measure: player_match.heroes, owner: game-analytics, format: number}
+  - {name: win_rate, type: ratio, numerator: player_match.wins, denominator: player_match.picks,
+     owner: game-analytics, format: percent, tier: core, description: "胜场 / 选择人次"}
+  - {name: loss_rate, type: ratio, numerator: player_match.losses, denominator: player_match.picks,
+     owner: game-analytics, format: percent}
+  - {name: radiant_win_rate, type: ratio, numerator: player_match.radiant_wins, denominator: player_match.picks,
+     owner: game-analytics, format: percent, description: "天辉方胜率（应接近 50%）"}
+  - {name: ranked_win_rate, type: ratio, numerator: player_match.ranked_wins, denominator: player_match.ranked_picks,
+     owner: game-analytics, format: percent, description: "仅排位赛（lobby_type=7）的胜率"}
+  - {name: mid_lane_share, type: ratio, numerator: player_match.mid_lane_picks, denominator: player_match.picks,
+     owner: game-analytics, format: percent, description: "中路（lane_role=2）人次占比，用于观察分路结构变化"}
+
+  # ---------------- 对局强度 ----------------
+  - {name: kills, type: simple, measure: player_match.kills, owner: game-analytics, format: number}
+  - {name: deaths, type: simple, measure: player_match.deaths, owner: game-analytics, format: number}
+  - {name: assists, type: simple, measure: player_match.assists, owner: game-analytics, format: number}
+  - {name: kda, type: ratio, numerator: player_match.kda_num, denominator: player_match.deaths,
+     owner: game-analytics, format: number, tier: core, description: "(击杀+助攻) / 死亡"}
+  - {name: kills_per_match, type: derived, expr: "{kills} / NULLIF({matches}, 0)", owner: game-analytics,
+     format: number, description: "场均击杀（按人次/对局）"}
+  - {name: deaths_per_match, type: derived, expr: "{deaths} / NULLIF({matches}, 0)", owner: game-analytics,
+     format: number}
+  - {name: assists_per_match, type: derived, expr: "{assists} / NULLIF({matches}, 0)", owner: game-analytics,
+     format: number}
+  - {name: avg_gpm, type: simple, measure: player_match.avg_gpm, owner: game-analytics, format: number,
+     description: "场均 GPM（直接对明细求平均，不是对日均值再平均）"}
+  - {name: avg_xpm, type: simple, measure: player_match.avg_xpm, owner: game-analytics, format: number}
+  - {name: avg_last_hits, type: simple, measure: player_match.avg_last_hits, owner: game-analytics, format: number}
+  - {name: avg_level, type: simple, measure: player_match.avg_level, owner: game-analytics, format: number}
+  - {name: hero_damage, type: simple, measure: player_match.hero_damage, owner: game-analytics, format: number}
+  - {name: tower_damage, type: simple, measure: player_match.tower_damage, owner: game-analytics, format: number}
+  - {name: damage_per_min, type: derived, expr: "{hero_damage} / NULLIF({total_play_minutes}, 0)",
+     owner: game-analytics, format: number, description: "英雄伤害/分钟"}
+  - {name: avg_match_duration_min, type: derived, expr: "{avg_duration_s} / 60", owner: game-analytics,
+     format: duration, tier: core, description: "场均时长（分钟）"}
+  - {name: total_play_minutes, type: derived, expr: "{duration_s} / 60", owner: game-analytics, format: duration}
+  - {name: total_play_hours, type: derived, expr: "{duration_s} / 3600", owner: game-analytics, format: duration}
+  - {name: avg_party_size, type: simple, measure: player_match.avg_party_size, owner: game-analytics,
+     format: number, description: "平均开黑人数（1=纯单排）"}
+  - {name: duration_s, type: simple, measure: player_match.duration_s, owner: game-analytics, format: duration,
+     description: "比赛时长之和（秒）"}
+  - {name: avg_duration_s, type: simple, measure: player_match.avg_duration_s, owner: game-analytics,
+     format: duration}
+
+  # ---------------- 选择率（占比指标：分子 / 窗口内合计） ----------------
+  - {name: pick_rate, type: share, measure: player_match.picks, partition_by: [player_match__dt],
+     owner: game-analytics, format: percent, tier: core,
+     description: "某英雄选择人次 / 同一时间粒度下全部选择人次（占比指标，分母为窗口合计）"}
+
+  # ---------------- 对局维度 ----------------
+  - {name: match_count, type: simple, measure: match.match_count, owner: game-analytics, format: number,
+     description: "对局数（对局粒度去重）"}
+  - {name: avg_match_duration_s, type: simple, measure: match.avg_match_duration_s, owner: game-analytics,
+     format: duration}
+  - {name: radiant_win_count, type: simple, measure: match.radiant_win_count, owner: game-analytics, format: number}
+
+  # ---------------- 累计指标 ----------------
+  - {name: matches_cum, type: cumulative, of: matches, owner: game-analytics, format: number,
+     description: "对局数累计（按时间维度累加）"}
+  - {name: wins_cum, type: cumulative, of: wins, owner: game-analytics, format: number}
+
+  # ---------------- 留存 ----------------
+  - {name: player_retention_d7, type: retention, entity: player, activity_model: player_match, day_n: 7,
+     owner: game-analytics, format: percent, description: "玩家 7 日队列留存（全历史首次活跃为 cohort）"}

@@ -1,0 +1,14 @@
+table: lake.dwd.video_impression
+checks:
+  - name: row_count_not_collapsed
+    type: row_count_min
+    min: 1000000
+  - name: exposure_id_fields_present
+    type: null_rate_max
+    column: user_id
+    max: 0.0
+  - name: play_time_non_negative
+    type: range
+    column: play_time_ms
+    min: 0
+    max: 86400000

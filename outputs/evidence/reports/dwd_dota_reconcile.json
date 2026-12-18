@@ -1,0 +1,18 @@
+{
+  "ods_to_dwd_player_match": {
+    "upstream": 2536810,
+    "downstream": 2536810,
+    "ok": true
+  },
+  "players_per_match_10": {
+    "upstream": 0,
+    "downstream": 0,
+    "ok": true
+  },
+  "winner_side_5": {
+    "upstream": 0,
+    "downstream": 0,
+    "ok": true
+  },
+  "_all_ok": true
+}

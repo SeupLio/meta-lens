@@ -1,0 +1,600 @@
+{
+  "summary": {
+    "player_rows": 2536810,
+    "matches": 253681,
+    "video_rows": 3235996,
+    "game_range": [
+      "2012-05-28",
+      "2026-12-13"
+    ],
+    "video_range": [
+      "2022-04-08",
+      "2022-05-08"
+    ],
+    "win_rate": 0.5,
+    "ctr": 0.37798656117003854
+  },
+  "top_heroes": [
+    [
+      86,
+      63432,
+      0.49941669819649387
+    ],
+    [
+      19,
+      42081,
+      0.4944749411848578
+    ],
+    [
+      106,
+      39283,
+      0.5023037955349642
+    ],
+    [
+      100,
+      34305,
+      0.49217315260166156
+    ],
+    [
+      51,
+      33368,
+      0.5101894030208584
+    ],
+    [
+      13,
+      33110,
+      0.5001510117789187
+    ],
+    [
+      87,
+      33061,
+      0.4848310698405977
+    ],
+    [
+      39,
+      32020,
+      0.49784509681449096
+    ]
+  ],
+  "video_daily": [
+    [
+      "2022-04-08",
+      98782,
+      36989
+    ],
+    [
+      "2022-04-09",
+      108184,
+      41132
+    ],
+    [
+      "2022-04-10",
+      107341,
+      40568
+    ],
+    [
+      "2022-04-11",
+      95031,
+      34682
+    ],
+    [
+      "2022-04-12",
+      93343,
+      34696
+    ],
+    [
+      "2022-04-13",
+      92255,
+      34076
+    ],
+    [
+      "2022-04-14",
+      91090,
+      34121
+    ],
+    [
+      "2022-04-15",
+      94730,
+      37381
+    ],
+    [
+      "2022-04-16",
+      107129,
+      43076
+    ],
+    [
+      "2022-04-17",
+      105984,
+      42206
+    ],
+    [
+      "2022-04-18",
+      90670,
+      34481
+    ],
+    [
+      "2022-04-19",
+      89780,
+      34351
+    ],
+    [
+      "2022-04-20",
+      93283,
+      35552
+    ],
+    [
+      "2022-04-21",
+      94555,
+      35581
+    ],
+    [
+      "2022-04-22",
+      100965,
+      38468
+    ],
+    [
+      "2022-04-23",
+      116970,
+      45166
+    ],
+    [
+      "2022-04-24",
+      101755,
+      37664
+    ],
+    [
+      "2022-04-25",
+      98413,
+      37276
+    ],
+    [
+      "2022-04-26",
+      97991,
+      37069
+    ],
+    [
+      "2022-04-27",
+      98927,
+      37492
+    ],
+    [
+      "2022-04-28",
+      100290,
+      37552
+    ],
+    [
+      "2022-04-29",
+      109238,
+      40915
+    ],
+    [
+      "2022-04-30",
+      126051,
+      48656
+    ],
+    [
+      "2022-05-01",
+      126066,
+      47472
+    ],
+    [
+      "2022-05-02",
+      122143,
+      45777
+    ],
+    [
+      "2022-05-03",
+      121123,
+      45083
+    ],
+    [
+      "2022-05-04",
+      117271,
+      44153
+    ],
+    [
+      "2022-05-05",
+      105302,
+      38312
+    ],
+    [
+      "2022-05-06",
+      106855,
+      39082
+    ],
+    [
+      "2022-05-07",
+      108169,
+      40463
+    ],
+    [
+      "2022-05-08",
+      116310,
+      43671
+    ]
+  ],
+  "rca": {
+    "base_rate": 0.38093884173705267,
+    "cur_rate": 0.37555009549466006,
+    "delta": -0.005388746242392606,
+    "midpoint": "2022-04-23",
+    "base_n": 1463122,
+    "cur_n": 1772874,
+    "segments": [
+      {
+        "tab": "4",
+        "w_base": 0.07696965803261792,
+        "w_cur": 0.07419534608776483,
+        "r_base": 0.5504812815230518,
+        "r_cur": 0.5407749792837105,
+        "mix": -0.001527206794747437,
+        "rate": -0.0007470907641233267,
+        "interaction": 2.692831024295859e-05,
+        "total": -0.002247369248627805
+      },
+      {
+        "tab": "2",
+        "w_base": 0.03293983686937931,
+        "w_cur": 0.028995292389645287,
+        "r_base": 0.4241103848946986,
+        "r_cur": 0.4196478941737185,
+        "mix": -0.0016729222775342559,
+        "rate": -0.0001469937163802032,
+        "interaction": 1.760249313930634e-05,
+        "total": -0.0018023135007751527
+      },
+      {
+        "tab": "0",
+        "w_base": 0.2039303626081762,
+        "w_cur": 0.1926775394077639,
+        "r_base": 0.11666862170087977,
+        "r_cur": 0.11605916983076352,
+        "mix": -0.0013128513730357883,
+        "rate": -0.00012428574086503874,
+        "interaction": 6.858054143578857e-06,
+        "total": -0.0014302790597572482
+      },
+      {
+        "tab": "6",
+        "w_base": 0.013594901860542047,
+        "w_cur": 0.018640354588086914,
+        "r_base": 0.20526871449399225,
+        "r_cur": 0.16083154295397464,
+        "mix": 0.001035673595423342,
+        "rate": -0.0006041189860466115,
+        "interaction": -0.000224205648350961,
+        "total": 0.0002073489610257694
+      },
+      {
+        "tab": "7",
+        "w_base": 0.0004073481227129385,
+        "w_cur": 0.0002972574475117803,
+        "r_base": 0.436241610738255,
+        "r_cur": 0.4364326375711575,
+        "mix": -4.802613347701532e-05,
+        "rate": 7.781442177063473e-08,
+        "interaction": -2.10302730157759e-08,
+        "total": -4.796934932826046e-05
+      },
+      {
+        "tab": "1",
+        "w_base": 0.6632980708375652,
+        "w_cur": 0.6778547149994867,
+        "r_base": 0.44758914605671796,
+        "r_cur": 0.43804665026282485,
+        "mix": 0.006515395929885945,
+        "rate": -0.006329519051064875,
+        "interaction": -0.00013890671568833434,
+        "total": 4.697016313273602e-05
+      }
+    ]
+  },
+  "agent": {
+    "report": "统计窗口内视频域整体 CTR 为 37.80% [q:071c8f5b87:0:ctr]；Tab 10 [q:9aaaaf7149:0:video_impression__tab] 的 CTR 最高，为 100.00% [q:9aaaaf7149:0:ctr]。随机曝光组共 11,986 [q:b244fa3eb5:1:impressions] 次，可作为后续无偏实验分析的入口。",
+    "verified": true,
+    "issues": [],
+    "queries": [
+      {
+        "query_id": "071c8f5b87",
+        "sql": "SELECT\n  CAST(video_impression.video_impression__clicks AS DOUBLE) / NULLIF(CAST(video_impression.video_impression__impressions AS DOUBLE), 0) AS ctr\nFROM (\n  SELECT\n    SUM(CASE WHEN is_click THEN 1 ELSE 0 END) AS video_impression__clicks,\n    COUNT(1) AS video_impression__impressions\n  FROM lake.dwd.video_impression AS t\n  WHERE\n    t.dt >= '2022-04-08' AND t.dt <= '2022-05-08'\n) AS video_impression",
+        "rows": [
+          {
+            "ctr": 0.37798656117003854
+          }
+        ],
+        "elapsed_ms": 42.60912071913481,
+        "dialect": "duckdb",
+        "engine": "DuckDBExecutor",
+        "created_at": "2026-12-13T15:29:34.813987+00:00"
+      },
+      {
+        "query_id": "9aaaaf7149",
+        "sql": "SELECT\n  video_impression.video_impression__tab AS video_impression__tab,\n  CAST(video_impression.video_impression__clicks AS DOUBLE) / NULLIF(CAST(video_impression.video_impression__impressions AS DOUBLE), 0) AS ctr\nFROM (\n  SELECT\n    t.tab AS video_impression__tab,\n    SUM(CASE WHEN is_click THEN 1 ELSE 0 END) AS video_impression__clicks,\n    COUNT(1) AS video_impression__impressions\n  FROM lake.dwd.video_impression AS t\n  WHERE\n    t.dt >= '2022-04-08' AND t.dt <= '2022-05-08'\n  GROUP BY\n    t.tab\n) AS video_impression\nORDER BY\n  ctr DESC\nLIMIT 8",
+        "rows": [
+          {
+            "video_impression__tab": 10,
+            "ctr": 1.0
+          },
+          {
+            "video_impression__tab": 9,
+            "ctr": 0.9966216216216216
+          },
+          {
+            "video_impression__tab": 4,
+            "ctr": 0.5452519915627367
+          },
+          {
+            "video_impression__tab": 1,
+            "ctr": 0.4423099321114593
+          },
+          {
+            "video_impression__tab": 7,
+            "ctr": 0.4363312555654497
+          },
+          {
+            "video_impression__tab": 2,
+            "ctr": 0.42180722891566264
+          },
+          {
+            "video_impression__tab": 13,
+            "ctr": 0.36
+          },
+          {
+            "video_impression__tab": 5,
+            "ctr": 0.23775415896487986
+          }
+        ],
+        "elapsed_ms": 23.092512041330338,
+        "dialect": "duckdb",
+        "engine": "DuckDBExecutor",
+        "created_at": "2026-12-13T15:29:34.843892+00:00"
+      },
+      {
+        "query_id": "b244fa3eb5",
+        "sql": "SELECT\n  video_impression.video_impression__is_rand AS video_impression__is_rand,\n  video_impression.video_impression__impressions AS impressions\nFROM (\n  SELECT\n    t.is_rand AS video_impression__is_rand,\n    COUNT(1) AS video_impression__impressions\n  FROM lake.dwd.video_impression AS t\n  WHERE\n    t.dt >= '2022-04-08' AND t.dt <= '2022-05-08'\n  GROUP BY\n    t.is_rand\n) AS video_impression\nORDER BY\n  video_impression__is_rand ASC",
+        "rows": [
+          {
+            "video_impression__is_rand": false,
+            "impressions": 3224010
+          },
+          {
+            "video_impression__is_rand": true,
+            "impressions": 11986
+          }
+        ],
+        "elapsed_ms": 17.475808039307594,
+        "dialect": "duckdb",
+        "engine": "DuckDBExecutor",
+        "created_at": "2026-12-13T15:29:34.865300+00:00"
+      }
+    ]
+  },
+  "cards": {
+    "game": {
+      "card_count": 38,
+      "incomplete": [],
+      "dir": "/mnt/data_disk_2/lipeishuo/meta-lens/metric_platform/build/cards/game"
+    },
+    "video": {
+      "card_count": 34,
+      "incomplete": [],
+      "dir": "/mnt/data_disk_2/lipeishuo/meta-lens/metric_platform/build/cards/video"
+    },
+    "incomplete_cards": 0,
+    "total_cards": 72,
+    "site": "/mnt/data_disk_2/lipeishuo/meta-lens/metric_platform/build/index.html"
+  },
+  "bench": [
+    {
+      "module": "批处理湖仓",
+      "eval": "TPC-DS SF100 · 99 条查询",
+      "baseline": "Spark 默认配置 · ClickHouse",
+      "result": "—",
+      "status": "待实验",
+      "tier": "T1"
+    },
+    {
+      "module": "流处理",
+      "eval": "Nexmark · 吞吐 / p99 / 故障恢复",
+      "baseline": "Kafka / Iceberg sink",
+      "result": "—",
+      "status": "待实验",
+      "tier": "T1"
+    },
+    {
+      "module": "语义层",
+      "eval": "MetricFlow 差分 + 蜕变测试",
+      "baseline": "dbt MetricFlow",
+      "result": "35/35 蜕变通过",
+      "status": "T3 已运行 · T1 待对照",
+      "tier": "T1/T3"
+    },
+    {
+      "module": "列级血缘",
+      "eval": "执行级扰动真值 · F1",
+      "baseline": "sqllineage · OpenLineage",
+      "result": "0.350",
+      "status": "T2 方法验证已运行",
+      "tier": "T2"
+    },
+    {
+      "module": "数据质量",
+      "eval": "Raha / Baran · 单元格 F1",
+      "baseline": "论文方法",
+      "result": "5/5 注入阻断",
+      "status": "T3 已运行 · T2 待数据",
+      "tier": "T2/T3"
+    },
+    {
+      "module": "异常检测",
+      "eval": "TSB-AD · VUS-PR",
+      "baseline": "公开排行榜",
+      "result": "—",
+      "status": "适配器就绪",
+      "tier": "T2"
+    },
+    {
+      "module": "根因定位",
+      "eval": "Squeeze / PSqueeze · F1",
+      "baseline": "Adtributor · HotSpot",
+      "result": "—",
+      "status": "适配器就绪",
+      "tier": "T2"
+    },
+    {
+      "module": "因果推断",
+      "eval": "mpdta 复现 · ACIC 2016",
+      "baseline": "R did 包",
+      "result": "—",
+      "status": "适配器就绪",
+      "tier": "T2"
+    },
+    {
+      "module": "Data Agent",
+      "eval": "DABstep · Spider 2.0 · BIRD",
+      "baseline": "排行榜同模型方法",
+      "result": "—",
+      "status": "需 API / 数据资产",
+      "tier": "T1"
+    },
+    {
+      "module": "NL→SQL 训练",
+      "eval": "BIRD dev EX（SFT + GRPO）",
+      "baseline": "同尺寸开源模型",
+      "result": "—",
+      "status": "需 GPU",
+      "tier": "T1"
+    }
+  ],
+  "lineage": {
+    "schema_version": 1,
+    "benchmark": "lineage_perturbation",
+    "tier": "T2",
+    "status": "completed",
+    "started_at": "2026-12-13T15:29:21.035689+00:00",
+    "commit": "unknown",
+    "environment": {
+      "python": "3.12.3",
+      "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+      "cpu_count": 256,
+      "hostname": "ruc-ESC8000A-E12",
+      "executable": "/mnt/data_disk_2/lipeishuo/meta-lens/.venv/bin/python"
+    },
+    "datasets": [
+      {
+        "name": "serving",
+        "path": "data/serving/serving.duckdb",
+        "exists": true,
+        "sha256": "88b79f7c9675acac064639f38cf6e7063ba008f81cb808da4b4ebf6078925851",
+        "rows": null,
+        "bytes": 536576
+      }
+    ],
+    "metrics": {
+      "sample_player_rows": {
+        "value": 25130
+      },
+      "sample_match_rows": {
+        "value": 2513
+      },
+      "sample_video_rows": {
+        "value": 32734
+      },
+      "queries": {
+        "value": 5
+      },
+      "combined_lineage": {
+        "value": {
+          "tp": 7,
+          "fp": 8,
+          "fn": 18,
+          "precision": 0.4666666666666667,
+          "recall": 0.28,
+          "f1": 0.35000000000000003
+        }
+      },
+      "data_dependency_truth_size": {
+        "value": 10
+      },
+      "control_dependency_truth_size": {
+        "value": 16
+      }
+    },
+    "artifacts": [
+      {
+        "path": "/mnt/data_disk_2/lipeishuo/meta-lens/runs/lineage_perturbation/details.json",
+        "sha256": "d8d162e04f696bd9960804b69937ffe5805f8f12a5fd6b78accc3a1362db69c0"
+      }
+    ],
+    "notes": [
+      "Parser currently emits data-flow edges only; control truth is reported separately and not credited as parser recall.",
+      "Ground truth uses deterministic real-data samples, not TPC-DS/BIRD; this run validates the perturbation method and implementation."
+    ],
+    "finished_at": "2026-12-13T15:29:33.809536+00:00",
+    "elapsed_seconds": 12.77388
+  },
+  "semantic": {
+    "schema_version": 1,
+    "benchmark": "semantic_metamorphic",
+    "tier": "T3",
+    "status": "completed",
+    "started_at": "2026-12-13T15:28:39.293213+00:00",
+    "commit": "unknown",
+    "environment": {
+      "python": "3.12.3",
+      "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+      "cpu_count": 256,
+      "hostname": "ruc-ESC8000A-E12",
+      "executable": "/mnt/data_disk_2/lipeishuo/meta-lens/.venv/bin/python"
+    },
+    "datasets": [
+      {
+        "name": "serving",
+        "path": "data/serving/serving.duckdb",
+        "exists": true,
+        "sha256": "88b79f7c9675acac064639f38cf6e7063ba008f81cb808da4b4ebf6078925851",
+        "rows": null,
+        "bytes": 536576
+      }
+    ],
+    "metrics": {
+      "game_metamorphic": {
+        "value": {
+          "checks": 16,
+          "passed": 16,
+          "failed": 0,
+          "failures": []
+        }
+      },
+      "video_metamorphic": {
+        "value": {
+          "checks": 19,
+          "passed": 19,
+          "failed": 0,
+          "failures": []
+        }
+      },
+      "compile_count": {
+        "value": 929
+      },
+      "compile_ms_p50": {
+        "value": 2.4865660816431046
+      },
+      "execute_ms_p50": {
+        "value": 24.139540269970894
+      }
+    },
+    "artifacts": [
+      {
+        "path": "/mnt/data_disk_2/lipeishuo/meta-lens/runs/semantic_metamorphic/mismatches.json",
+        "sha256": "1d7abc4f9090daefaaca2b5997a4e81d613ac933c47907fb2c88503043c9c4a0"
+      }
+    ],
+    "notes": [
+      "No MetricFlow reference SQL supplied: this is a T3 compiler/metamorphic run, not a T1 differential result."
+    ],
+    "finished_at": "2026-12-13T15:29:20.660295+00:00",
+    "elapsed_seconds": 41.367105
+  },
+  "generated_at": "2026-12-13T15:29:34.898898+00:00"
+}

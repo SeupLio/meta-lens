@@ -1,0 +1,4418 @@
+{
+  "mismatches": [],
+  "errors": [
+    {
+      "query_id": "game:2",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 15:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "assists_per_match"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__attack_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:4",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 14:     NOT t.game_mode IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                         ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_gpm"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode",
+          "match__dt"
+        ],
+        "where": [
+          {
+            "dim": "player_match__game_mode",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:11",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 15:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "damage_per_min"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__release_dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:14",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"hero_id\" (use: 't.hero_id' or 'hero.hero_id')\n\nLINE 13:     COUNT(DISTINCT hero_id) AS player_match__heroes\n                            ^^^^^^^",
+      "query": {
+        "metrics": [
+          "distinct_heroes"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode",
+          "hero__role",
+          "player_match__region"
+        ]
+      }
+    },
+    {
+      "query_id": "game:22",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "match_count"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [],
+        "where": [
+          {
+            "dim": "match__lobby_type",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:26",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced column \"player_match__dt\" not found in FROM clause!\nCandidate bindings: \"player_match__picks\", \"patch__release_dt__day\"\n\nLINE 4: ...r_match.player_match__picks AS DOUBLE)) OVER (PARTITION BY player_match__dt),\n                                                                      ^^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "pick_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:30",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "radiant_win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lobby_type",
+          "hero__role"
+        ]
+      }
+    },
+    {
+      "query_id": "game:33",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 16:     NOT hero.hero_name IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                            ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "total_play_minutes"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__patch_name"
+        ],
+        "where": [
+          {
+            "dim": "hero__hero_name",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:34",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     NOT t.region IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                      ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "tower_damage"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [],
+        "where": [
+          {
+            "dim": "player_match__region",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:35",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 19:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region",
+          "hero__role",
+          "player_match__lane_role"
+        ]
+      }
+    },
+    {
+      "query_id": "game:36",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "wins"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__hero_id",
+          "match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:38",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_players"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:39",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "assists"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__primary_attr"
+        ]
+      }
+    },
+    {
+      "query_id": "game:41",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 20:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_duration_s"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__patch_name",
+          "hero__primary_attr",
+          "match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:43",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_last_hits"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region"
+        ],
+        "where": [
+          {
+            "dim": "player_match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:44",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 16:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_level"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__hero_name",
+          "player_match__hero_id"
+        ]
+      }
+    },
+    {
+      "query_id": "game:45",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_match_duration_min"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__game_mode",
+          "hero__attack_type",
+          "patch__release_dt"
+        ],
+        "where": [
+          {
+            "dim": "match__game_mode",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:55",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 15:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "kda"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__release_dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:58",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 19:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "loss_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__release_dt",
+          "hero__primary_attr"
+        ]
+      }
+    },
+    {
+      "query_id": "game:59",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 12:     NOT match.dt IS NULL\n                 ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "losses"
+        ],
+        "limit": 100,
+        "group_by": [
+          "hero__attack_type"
+        ],
+        "where": [
+          {
+            "dim": "match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:60",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "match_count"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__patch_name"
+        ],
+        "where": [
+          {
+            "dim": "match__lobby_type",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:61",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "matches"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__patch_name"
+        ]
+      }
+    },
+    {
+      "query_id": "game:62",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "matches_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lobby_type",
+          "player_match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:64",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 13:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "pick_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:65",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "picks"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__patch_name",
+          "match__dt"
+        ],
+        "where": [
+          {
+            "dim": "hero__role",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:73",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 11:     NOT match.lobby_type IS NULL\n                 ^^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "win_rate"
+        ],
+        "limit": 100,
+        "group_by": [
+          "player_match__lobby_type"
+        ],
+        "where": [
+          {
+            "dim": "match__lobby_type",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:74",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 16:     NOT t.dt IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                  ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "wins"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode",
+          "player_match__region",
+          "player_match__lobby_type"
+        ],
+        "where": [
+          {
+            "dim": "player_match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:79",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_duration_s"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:86",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_xpm"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode",
+          "player_match__lane_role"
+        ]
+      }
+    },
+    {
+      "query_id": "game:88",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "deaths"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__party_size",
+          "match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:90",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "distinct_heroes"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__release_dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:95",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "kills_per_match"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lobby_type",
+          "patch__release_dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:97",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "losses"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lane_role",
+          "player_match__hero_id"
+        ],
+        "where": [
+          {
+            "dim": "player_match__party_size",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:101",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "mid_lane_share"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lane_role",
+          "match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:102",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "pick_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region",
+          "hero__attack_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:113",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 19:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "wins_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__attack_type",
+          "player_match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:114",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "active_players"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__party_size",
+          "player_match__hero_id"
+        ],
+        "where": [
+          {
+            "dim": "match__game_mode",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:117",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 16:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_duration_s"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__patch_name",
+          "player_match__lane_role"
+        ]
+      }
+    },
+    {
+      "query_id": "game:120",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 14:     NOT match.lobby_type IS NULL\n                 ^^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_level"
+        ],
+        "limit": 100,
+        "group_by": [
+          "patch__release_dt",
+          "player_match__region"
+        ],
+        "where": [
+          {
+            "dim": "match__lobby_type",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:123",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 16:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_party_size"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__hero_id",
+          "patch__patch_name"
+        ]
+      }
+    },
+    {
+      "query_id": "game:125",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 11:     NOT match.game_mode IS NULL AND match.dt BETWEEN '2000-01-01...\n                 ^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "damage_per_min"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [],
+        "where": [
+          {
+            "dim": "match__game_mode",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:128",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"hero_id\" (use: 't.hero_id' or 'hero.hero_id')\n\nLINE 5:     COUNT(DISTINCT hero_id) AS player_match__heroes\n                           ^^^^^^^",
+      "query": {
+        "metrics": [
+          "distinct_heroes"
+        ],
+        "limit": 100,
+        "group_by": [],
+        "where": [
+          {
+            "dim": "hero__hero_name",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:130",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "hero_damage"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region"
+        ]
+      }
+    },
+    {
+      "query_id": "game:131",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 19:     NOT t.region IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                      ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "kda"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region",
+          "hero__hero_name",
+          "player_match__lobby_type"
+        ],
+        "where": [
+          {
+            "dim": "player_match__region",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:133",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 13:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "kills_per_match"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:137",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     NOT t.party_size IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                          ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "matches"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [],
+        "where": [
+          {
+            "dim": "player_match__party_size",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:146",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 14:     NOT match.game_mode IS NULL\n                 ^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "total_play_hours"
+        ],
+        "limit": 100,
+        "group_by": [
+          "patch__release_dt",
+          "player_match__dt"
+        ],
+        "where": [
+          {
+            "dim": "match__game_mode",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:148",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "tower_damage"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:149",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 13:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region"
+        ]
+      }
+    },
+    {
+      "query_id": "game:161",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_party_size"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__release_dt",
+          "player_match__lobby_type",
+          "hero__attack_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:163",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "damage_per_min"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lane_role",
+          "patch__patch_name"
+        ]
+      }
+    },
+    {
+      "query_id": "game:170",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "kills"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region",
+          "player_match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:175",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "matches"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:178",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "pick_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__party_size",
+          "player_match__region"
+        ]
+      }
+    },
+    {
+      "query_id": "game:179",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 16:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "picks"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__dt",
+          "player_match__game_mode",
+          "match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:181",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "radiant_win_count"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:182",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "radiant_win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lane_role"
+        ]
+      }
+    },
+    {
+      "query_id": "game:189",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "wins_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode",
+          "player_match__lane_role"
+        ],
+        "where": [
+          {
+            "dim": "hero__primary_attr",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:190",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_players"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lane_role",
+          "player_match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:194",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_gpm"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__dt",
+          "player_match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:195",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 18:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_last_hits"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__role",
+          "hero__hero_name",
+          "player_match__region"
+        ]
+      }
+    },
+    {
+      "query_id": "game:196",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_level"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lobby_type",
+          "player_match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:197",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_match_duration_min"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:200",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 18:     NOT hero.attack_type IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                              ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_xpm"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__party_size",
+          "hero__hero_name",
+          "player_match__game_mode"
+        ],
+        "where": [
+          {
+            "dim": "hero__attack_type",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:202",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "deaths"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:204",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"hero_id\" (use: 't.hero_id' or 'hero.hero_id')\n\nLINE 11:     COUNT(DISTINCT hero_id) AS player_match__heroes\n                            ^^^^^^^",
+      "query": {
+        "metrics": [
+          "distinct_heroes"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__attack_type",
+          "hero__primary_attr"
+        ],
+        "where": [
+          {
+            "dim": "patch__patch_name",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:206",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "hero_damage"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [],
+        "where": [
+          {
+            "dim": "player_match__party_size",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:209",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "kills_per_match"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__role"
+        ]
+      }
+    },
+    {
+      "query_id": "game:210",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 9:     NOT match.dt IS NULL\n                ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "loss_rate"
+        ],
+        "limit": 100,
+        "group_by": [],
+        "where": [
+          {
+            "dim": "match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:211",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "losses"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode",
+          "match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:212",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "match_count"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__dt",
+          "patch__release_dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:214",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "matches_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__party_size"
+        ]
+      }
+    },
+    {
+      "query_id": "game:216",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced column \"player_match__dt\" not found in FROM clause!\nCandidate bindings: \"player_match__picks\", \"player_match__region\", \"patch__release_dt__day\", \"hero__hero_name\"\n\nLINE 6: ...r_match.player_match__picks AS DOUBLE)) OVER (PARTITION BY player_match__dt),\n                                                                      ^^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "pick_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region",
+          "hero__hero_name"
+        ],
+        "where": [
+          {
+            "dim": "hero__primary_attr",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:217",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 16:     NOT t.game_mode IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                         ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "picks"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__dt",
+          "patch__release_dt"
+        ],
+        "where": [
+          {
+            "dim": "player_match__game_mode",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:219",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "radiant_win_count"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:220",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 13:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "radiant_win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:221",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 17:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "ranked_win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__hero_id",
+          "hero__hero_name"
+        ]
+      }
+    },
+    {
+      "query_id": "game:227",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "wins_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:228",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 14:     NOT match.game_mode IS NULL\n                 ^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_players"
+        ],
+        "limit": 100,
+        "group_by": [
+          "hero__primary_attr",
+          "player_match__party_size"
+        ],
+        "where": [
+          {
+            "dim": "match__game_mode",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:233",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 8:     NOT match.lobby_type IS NULL\n                ^^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_last_hits"
+        ],
+        "limit": 100,
+        "group_by": [],
+        "where": [
+          {
+            "dim": "match__lobby_type",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:240",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "deaths"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__primary_attr"
+        ]
+      }
+    },
+    {
+      "query_id": "game:242",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     NOT match.dt IS NULL AND match.dt BETWEEN '2000-01-01' AND ...\n                 ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "distinct_heroes"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__dt"
+        ],
+        "where": [
+          {
+            "dim": "match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:243",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "duration_s"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:248",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 17:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "loss_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__primary_attr",
+          "player_match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:254",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "pick_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:259",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "ranked_win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lane_role",
+          "hero__primary_attr",
+          "player_match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:262",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 18:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "tower_damage"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region",
+          "hero__role",
+          "player_match__party_size"
+        ]
+      }
+    },
+    {
+      "query_id": "game:264",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 14:     NOT match.game_mode IS NULL\n                 ^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "wins"
+        ],
+        "limit": 100,
+        "group_by": [
+          "player_match__lane_role",
+          "hero__primary_attr"
+        ],
+        "where": [
+          {
+            "dim": "match__game_mode",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:267",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 16:     NOT t.party_size IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                          ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "assists"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region",
+          "player_match__party_size",
+          "player_match__lobby_type"
+        ],
+        "where": [
+          {
+            "dim": "player_match__party_size",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:268",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "assists_per_match"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:275",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_party_size"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:278",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     NOT match.dt IS NULL AND match.dt BETWEEN '2000-01-01' AND ...\n                 ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "deaths"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [],
+        "where": [
+          {
+            "dim": "match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:280",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     NOT t.region IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                      ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "distinct_heroes"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__party_size"
+        ],
+        "where": [
+          {
+            "dim": "player_match__region",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:282",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     NOT t.lobby_type IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                          ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "hero_damage"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__hero_id"
+        ],
+        "where": [
+          {
+            "dim": "player_match__lobby_type",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:285",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 15:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "kills_per_match"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__role"
+        ]
+      }
+    },
+    {
+      "query_id": "game:289",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "matches"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:292",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced column \"player_match__dt\" not found in FROM clause!\nCandidate bindings: \"player_match__picks\", \"player_match__lobby_type\", \"player_match__party_size\", \"patch__release_dt__day\"\n\nLINE 6: ...r_match.player_match__picks AS DOUBLE)) OVER (PARTITION BY player_match__dt),\n                                                                      ^^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "pick_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lobby_type",
+          "player_match__party_size"
+        ]
+      }
+    },
+    {
+      "query_id": "game:293",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "picks"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region",
+          "player_match__hero_id",
+          "patch__patch_name"
+        ]
+      }
+    },
+    {
+      "query_id": "game:298",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "total_play_hours"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__hero_id",
+          "player_match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:299",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "total_play_minutes"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lane_role",
+          "match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:301",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 15:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__hero_id",
+          "match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:303",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "wins_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:308",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_gpm"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__game_mode",
+          "player_match__lane_role"
+        ]
+      }
+    },
+    {
+      "query_id": "game:309",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     NOT t.hero_id IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                       ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_last_hits"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region"
+        ],
+        "where": [
+          {
+            "dim": "player_match__hero_id",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:313",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_party_size"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:315",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 13:     NOT t.game_mode IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                         ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "damage_per_min"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__dt"
+        ],
+        "where": [
+          {
+            "dim": "player_match__game_mode",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:323",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "kills_per_match"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:325",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "losses"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__role"
+        ]
+      }
+    },
+    {
+      "query_id": "game:327",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 18:     NOT t.party_size IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                          ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "matches"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode",
+          "hero__role",
+          "player_match__lane_role"
+        ],
+        "where": [
+          {
+            "dim": "player_match__party_size",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:328",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "matches_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__primary_attr"
+        ]
+      }
+    },
+    {
+      "query_id": "game:329",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 15:     NOT t.region IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                      ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "mid_lane_share"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__hero_name"
+        ],
+        "where": [
+          {
+            "dim": "player_match__region",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:331",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "picks"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lane_role"
+        ]
+      }
+    },
+    {
+      "query_id": "game:336",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "total_play_hours"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__dt",
+          "hero__role",
+          "player_match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:337",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "total_play_minutes"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:339",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__dt",
+          "player_match__region"
+        ]
+      }
+    },
+    {
+      "query_id": "game:341",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "wins_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__role"
+        ]
+      }
+    },
+    {
+      "query_id": "game:346",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_gpm"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region"
+        ]
+      }
+    },
+    {
+      "query_id": "game:347",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 8:     NOT match.lobby_type IS NULL\n                ^^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_last_hits"
+        ],
+        "limit": 100,
+        "group_by": [],
+        "where": [
+          {
+            "dim": "match__lobby_type",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:352",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_xpm"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__release_dt",
+          "match__dt",
+          "hero__hero_name"
+        ]
+      }
+    },
+    {
+      "query_id": "game:353",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "damage_per_min"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__dt",
+          "player_match__region",
+          "hero__attack_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:358",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "hero_damage"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__role",
+          "player_match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:360",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "kills"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__hero_name"
+        ]
+      }
+    },
+    {
+      "query_id": "game:362",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 19:     NOT t.dt IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                  ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "loss_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lane_role",
+          "player_match__region",
+          "patch__patch_name"
+        ],
+        "where": [
+          {
+            "dim": "player_match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:364",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "match_count"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__release_dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:368",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "pick_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__lobby_type",
+          "hero__primary_attr"
+        ]
+      }
+    },
+    {
+      "query_id": "game:373",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "ranked_win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__attack_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:374",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 14:     NOT t.dt IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                  ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "total_play_hours"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__party_size",
+          "match__dt"
+        ],
+        "where": [
+          {
+            "dim": "player_match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:376",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "tower_damage"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:379",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 14:     NOT hero.role IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                       ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "wins_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__hero_id"
+        ],
+        "where": [
+          {
+            "dim": "hero__role",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:381",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "assists"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__primary_attr"
+        ]
+      }
+    },
+    {
+      "query_id": "game:382",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 11:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "assists_per_match"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:384",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 14:     NOT t.hero_id IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                       ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_gpm"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__primary_attr"
+        ],
+        "where": [
+          {
+            "dim": "player_match__hero_id",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:395",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "duration_s"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:396",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     NOT match.dt IS NULL AND t.dt BETWEEN '2000-01-01' AND '2100...\n                 ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "hero_damage"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "player_match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode"
+        ],
+        "where": [
+          {
+            "dim": "match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:403",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "matches"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:404",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "matches_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__hero_name"
+        ]
+      }
+    },
+    {
+      "query_id": "game:406",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced column \"player_match__dt\" not found in FROM clause!\nCandidate bindings: \"player_match__picks\", \"patch__release_dt__day\", \"match__lobby_type\"\n\nLINE 5: ...r_match.player_match__picks AS DOUBLE)) OVER (PARTITION BY player_match__dt),\n                                                                      ^^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "pick_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:410",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "radiant_win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__party_size",
+          "hero__hero_name"
+        ]
+      }
+    },
+    {
+      "query_id": "game:414",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "tower_damage"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:416",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "wins"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__game_mode"
+        ]
+      }
+    },
+    {
+      "query_id": "game:418",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 12:     NOT match.dt IS NULL\n                 ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_players"
+        ],
+        "limit": 100,
+        "group_by": [
+          "patch__patch_name"
+        ],
+        "where": [
+          {
+            "dim": "match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:422",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 8:     NOT match.dt IS NULL\n                ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_gpm"
+        ],
+        "limit": 100,
+        "group_by": [],
+        "where": [
+          {
+            "dim": "match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:424",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_level"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__patch_name"
+        ]
+      }
+    },
+    {
+      "query_id": "game:427",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_party_size"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__role",
+          "player_match__party_size",
+          "patch__release_dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:430",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "deaths"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:434",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 14:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "hero_damage"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__primary_attr"
+        ]
+      }
+    },
+    {
+      "query_id": "game:438",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 15:     NOT match.dt IS NULL\n                 ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "loss_rate"
+        ],
+        "limit": 100,
+        "group_by": [
+          "hero__primary_attr",
+          "match__dt"
+        ],
+        "where": [
+          {
+            "dim": "match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:443",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "mid_lane_share"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__patch_name",
+          "player_match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:445",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "picks"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:450",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "total_play_hours"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__dt",
+          "player_match__region"
+        ]
+      }
+    },
+    {
+      "query_id": "game:454",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "wins"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:455",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 19:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "wins_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__attack_type",
+          "player_match__hero_id"
+        ]
+      }
+    },
+    {
+      "query_id": "game:457",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "assists"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__dt"
+        ],
+        "where": [
+          {
+            "dim": "match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:459",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_duration_s"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:466",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 week，可选 ['day']",
+      "query": {
+        "metrics": [
+          "avg_xpm"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__lobby_type"
+        ]
+      }
+    },
+    {
+      "query_id": "game:467",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 17:     NOT hero.hero_name IS NULL AND match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n                                            ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "damage_per_min"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__party_size",
+          "match__game_mode"
+        ],
+        "where": [
+          {
+            "dim": "hero__hero_name",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:470",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 10:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "distinct_heroes"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:473",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 15:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "kda"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "patch__release_dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:474",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 8:     NOT match.game_mode IS NULL\n                ^^^^^^^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "kills"
+        ],
+        "limit": 100,
+        "group_by": [],
+        "where": [
+          {
+            "dim": "match__game_mode",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:475",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 11:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "kills_per_match"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:477",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "losses"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:479",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "matches"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "match__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:480",
+      "stage": "meta_lens",
+      "error": "patch__release_dt 不支持粒度 month，可选 ['day']",
+      "query": {
+        "metrics": [
+          "matches_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "patch__release_dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": []
+      }
+    },
+    {
+      "query_id": "game:482",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 15:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "pick_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__party_size"
+        ]
+      }
+    },
+    {
+      "query_id": "game:488",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "total_play_hours"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__region"
+        ]
+      }
+    },
+    {
+      "query_id": "game:489",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"patch\"\n\nLINE 16:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "total_play_minutes"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__hero_id",
+          "patch__release_dt"
+        ]
+      }
+    },
+    {
+      "query_id": "game:491",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"hero\"\n\nLINE 15:     match.dt BETWEEN '2000-01-01' AND '2100-01-01'\n             ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "win_rate"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "match__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "hero__primary_attr"
+        ]
+      }
+    },
+    {
+      "query_id": "game:493",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 12:     NOT match.dt IS NULL AND t.dt BETWEEN '2000-01-01' AND '2100...\n                 ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "wins_cum"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "player_match__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "player_match__lobby_type"
+        ],
+        "where": [
+          {
+            "dim": "match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "game:497",
+      "stage": "meta_lens",
+      "error": "Binder Error: Referenced table \"match\" not found!\nCandidate tables: \"t\"\n\nLINE 14:     NOT match.dt IS NULL\n                 ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "avg_duration_s"
+        ],
+        "limit": 100,
+        "group_by": [
+          "match__dt",
+          "player_match__hero_id",
+          "player_match__lobby_type"
+        ],
+        "where": [
+          {
+            "dim": "match__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:1",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"user_id\" (use: 't.user_id' or '\"user\".user_id')\n\nLINE 11:     COUNT(DISTINCT user_id) AS video_impression__users\n                            ^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_users"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "user__is_live_streamer",
+          "video_impression__hour"
+        ]
+      }
+    },
+    {
+      "query_id": "video:7",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "clicks_dws"
+        ],
+        "limit": 100,
+        "group_by": [
+          "video_daily__dt",
+          "video__upload_type_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:35",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"user_id\" (use: 't.user_id' or '\"user\".user_id')\n\nLINE 13:     COUNT(DISTINCT user_id) AS video_impression__users\n                            ^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_users"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video_impression__video_type",
+          "user__register_days_range",
+          "video_impression__tag"
+        ]
+      }
+    },
+    {
+      "query_id": "video:36",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"video_id\" (use: 't.video_id' or 'video.video_id')\n\nLINE 11:     COUNT(DISTINCT video_id) AS video_impression__videos\n                            ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_videos"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video_impression__tab",
+          "video__upload_type_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:53",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"user_id\" (use: 't.user_id' or '\"user\".user_id')\n\nLINE 14:     COUNT(DISTINCT user_id) AS video_impression__users\n                            ^^^^^^^",
+      "query": {
+        "metrics": [
+          "impressions_per_user"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "user__active_degree",
+          "video_impression__is_rand",
+          "video_impression__upload_type"
+        ]
+      }
+    },
+    {
+      "query_id": "video:68",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"author_id\" (use: 't.author_id' or 'video.author_id')\n\nLINE 11:     COUNT(DISTINCT author_id) AS video_impression__authors\n                            ^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_authors"
+        ],
+        "limit": 100,
+        "group_by": [
+          "video_impression__dt",
+          "video__tag_name",
+          "video_impression__is_rand"
+        ]
+      }
+    },
+    {
+      "query_id": "video:69",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"user_id\" (use: 't.user_id' or '\"user\".user_id')\n\nLINE 9:     COUNT(DISTINCT user_id) AS video_impression__users\n                           ^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_users"
+        ],
+        "limit": 100,
+        "group_by": [
+          "video_impression__is_rand",
+          "user__active_degree"
+        ],
+        "where": [
+          {
+            "dim": "video_impression__dt",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:86",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "impressions_dws"
+        ],
+        "limit": 100,
+        "group_by": [
+          "video_daily__dt",
+          "video__video_type_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:103",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"user_id\" (use: 't.user_id' or '\"user\".user_id')\n\nLINE 9:     COUNT(DISTINCT user_id) AS video_impression__users\n                           ^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_users"
+        ],
+        "limit": 100,
+        "group_by": [
+          "video__video_type_name",
+          "user__register_days_range"
+        ]
+      }
+    },
+    {
+      "query_id": "video:120",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "impressions_dws"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_daily__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video__upload_type_name",
+          "video_daily__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "video:127",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "long_views_dws"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_daily__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video__video_type_name",
+          "video__duration_bucket",
+          "video_daily__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "video:136",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"author_id\" (use: 't.author_id' or 'video.author_id')\n\nLINE 11:     COUNT(DISTINCT author_id) AS video_impression__authors\n                            ^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_authors"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video__upload_type_name",
+          "video_impression__video_type"
+        ],
+        "where": [
+          {
+            "dim": "video__video_type_name",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:137",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"user_id\" (use: 't.user_id' or '\"user\".user_id')\n\nLINE 11:     COUNT(DISTINCT user_id) AS video_impression__users\n                            ^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_users"
+        ],
+        "limit": 100,
+        "group_by": [
+          "video__duration_bucket",
+          "user__fans_range",
+          "user__active_degree"
+        ],
+        "where": [
+          {
+            "dim": "video_impression__hour",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:138",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"video_id\" (use: 't.video_id' or 'video.video_id')\n\nLINE 9:     COUNT(DISTINCT video_id) AS video_impression__videos\n                           ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_videos"
+        ],
+        "limit": 100,
+        "group_by": [
+          "video_impression__hour",
+          "video__video_type_name"
+        ],
+        "where": [
+          {
+            "dim": "video_impression__hour",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:170",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"author_id\" (use: 't.author_id' or 'video.author_id')\n\nLINE 11:     COUNT(DISTINCT author_id) AS video_impression__authors\n                            ^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_authors"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video__tag_name",
+          "user__is_live_streamer"
+        ],
+        "where": [
+          {
+            "dim": "video_impression__tag",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:172",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"video_id\" (use: 't.video_id' or 'video.video_id')\n\nLINE 13:     COUNT(DISTINCT video_id) AS video_impression__videos\n                            ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_videos"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video__tag_name",
+          "user__fans_range",
+          "video__video_type_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:195",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "long_views_dws"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_daily__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video_daily__dt",
+          "video__tag_name",
+          "video__duration_bucket"
+        ]
+      }
+    },
+    {
+      "query_id": "video:206",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"video_id\" (use: 't.video_id' or 'video.video_id')\n\nLINE 11:     COUNT(DISTINCT video_id) AS video_impression__videos\n                            ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_videos"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video_impression__is_rand",
+          "video__upload_type_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:224",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"video_id\" (use: 't.video_id' or 'video.video_id')\n\nLINE 12:     COUNT(DISTINCT video_id) AS video_impression__videos\n                            ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "impressions_per_video"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "user__register_days_range",
+          "video__tag_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:238",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"author_id\" (use: 't.author_id' or 'video.author_id')\n\nLINE 9:     COUNT(DISTINCT author_id) AS video_impression__authors\n                           ^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_authors"
+        ],
+        "limit": 100,
+        "group_by": [
+          "video__tag_name",
+          "video_impression__tag"
+        ]
+      }
+    },
+    {
+      "query_id": "video:256",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "impressions_dws"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_daily__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video_daily__dt"
+        ],
+        "where": [
+          {
+            "dim": "video__video_type_name",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:272",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"author_id\" (use: 't.author_id' or 'video.author_id')\n\nLINE 11:     COUNT(DISTINCT author_id) AS video_impression__authors\n                            ^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_authors"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video__video_type_name",
+          "video__duration_bucket"
+        ],
+        "where": [
+          {
+            "dim": "video__video_type_name",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:297",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "long_views_dws"
+        ],
+        "limit": 100,
+        "group_by": [
+          "video_daily__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "video:306",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"author_id\" (use: 't.author_id' or 'video.author_id')\n\nLINE 11:     COUNT(DISTINCT author_id) AS video_impression__authors\n                            ^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_authors"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video__tag_name",
+          "video_impression__tag"
+        ]
+      }
+    },
+    {
+      "query_id": "video:326",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"video_id\" (use: 't.video_id' or 'video.video_id')\n\nLINE 14:     COUNT(DISTINCT video_id) AS video_impression__videos\n                            ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "impressions_per_video"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "day",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video_impression__tag",
+          "video__tag_name",
+          "video_impression__video_type"
+        ]
+      }
+    },
+    {
+      "query_id": "video:331",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "long_views_dws"
+        ],
+        "limit": 100,
+        "group_by": [
+          "video_daily__dt"
+        ]
+      }
+    },
+    {
+      "query_id": "video:342",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"video_id\" (use: 't.video_id' or 'video.video_id')\n\nLINE 11:     COUNT(DISTINCT video_id) AS video_impression__videos\n                            ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_videos"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video_impression__video_type",
+          "video__tag_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:374",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"author_id\" (use: 't.author_id' or 'video.author_id')\n\nLINE 11:     COUNT(DISTINCT author_id) AS video_impression__authors\n                            ^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_authors"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "user__active_degree",
+          "video__upload_type_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:392",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "impressions_dws"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_daily__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video_daily__dt",
+          "video__video_type_name",
+          "video__tag_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:393",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"user_id\" (use: 't.user_id' or '\"user\".user_id')\n\nLINE 10:     COUNT(DISTINCT user_id) AS video_impression__users\n                            ^^^^^^^",
+      "query": {
+        "metrics": [
+          "impressions_per_user"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "user__is_live_streamer"
+        ]
+      }
+    },
+    {
+      "query_id": "video:408",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"author_id\" (use: 't.author_id' or 'video.author_id')\n\nLINE 9:     COUNT(DISTINCT author_id) AS video_impression__authors\n                           ^^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_authors"
+        ],
+        "limit": 100,
+        "group_by": [
+          "user__active_degree",
+          "video__upload_type_name"
+        ],
+        "where": [
+          {
+            "dim": "video__video_type_name",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:428",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"video_id\" (use: 't.video_id' or 'video.video_id')\n\nLINE 10:     COUNT(DISTINCT video_id) AS video_impression__videos\n                            ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "impressions_per_video"
+        ],
+        "limit": 100,
+        "group_by": [
+          "user__is_live_streamer",
+          "video__duration_bucket"
+        ],
+        "where": [
+          {
+            "dim": "video__duration_bucket",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:433",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "long_views_dws"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_daily__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video_daily__dt",
+          "video__tag_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:444",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"video_id\" (use: 't.video_id' or 'video.video_id')\n\nLINE 9:     COUNT(DISTINCT video_id) AS video_impression__videos\n                           ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_videos"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video__upload_type_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:449",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "clicks_dws"
+        ],
+        "limit": 100,
+        "group_by": [
+          "video_daily__dt"
+        ],
+        "where": [
+          {
+            "dim": "video__video_type_name",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:462",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"video_id\" (use: 't.video_id' or 'video.video_id')\n\nLINE 10:     COUNT(DISTINCT video_id) AS video_impression__videos\n                            ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "impressions_per_video"
+        ],
+        "limit": 100,
+        "group_by": [
+          "user__is_live_streamer",
+          "video_impression__hour"
+        ],
+        "where": [
+          {
+            "dim": "video__tag_name",
+            "op": "not_null"
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "video:478",
+      "stage": "meta_lens",
+      "error": "Binder Error: Ambiguous reference to column name \"video_id\" (use: 't.video_id' or 'video.video_id')\n\nLINE 11:     COUNT(DISTINCT video_id) AS video_impression__videos\n                            ^^^^^^^^",
+      "query": {
+        "metrics": [
+          "active_videos"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_impression__dt",
+          "grain": "week",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "user__fans_range",
+          "video__video_type_name"
+        ]
+      }
+    },
+    {
+      "query_id": "video:483",
+      "stage": "meta_lens",
+      "error": "",
+      "query": {
+        "metrics": [
+          "clicks_dws"
+        ],
+        "limit": 100,
+        "time": {
+          "dimension": "video_daily__dt",
+          "grain": "month",
+          "start": "2000-01-01",
+          "end": "2100-01-01"
+        },
+        "group_by": [
+          "video_daily__dt"
+        ]
+      }
+    }
+  ],
+  "minimized_repros": [],
+  "minimization_attempts": []
+}

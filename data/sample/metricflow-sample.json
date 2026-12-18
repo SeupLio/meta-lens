@@ -1,0 +1,18 @@
+{
+  "purpose": "deterministic dual-domain sample for real MetricFlow SQL differential",
+  "seed": 20261214,
+  "database": "lake.duckdb",
+  "sha256": "55081891e056cde4ad71d2f6b5d8d6b251cef573de666d033af953835888aa6c",
+  "row_counts": {
+    "dwd.dota_player_match": 40,
+    "dwd.dota_match": 4,
+    "dim.hero": 4,
+    "dim.patch": 2,
+    "dwd.video_impression": 1200,
+    "dim.video": 20,
+    "dim.user": 50,
+    "dws.video_daily": 100,
+    "dwd.time_spine": 4018
+  },
+  "note": "Sample-level correctness experiment; not production-scale performance evidence."
+}

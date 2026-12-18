@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "benchmark": "semantic_metamorphic",
+  "tier": "T3",
+  "status": "completed",
+  "started_at": "2026-12-13T14:02:50.765849+00:00",
+  "commit": "unknown",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "cpu_count": 256,
+    "hostname": "ruc-ESC8000A-E12",
+    "executable": "/mnt/data_disk_2/lipeishuo/meta-lens/.venv/bin/python"
+  },
+  "datasets": [
+    {
+      "name": "serving",
+      "path": "data/serving/serving.duckdb",
+      "exists": true,
+      "sha256": "88b79f7c9675acac064639f38cf6e7063ba008f81cb808da4b4ebf6078925851",
+      "rows": null,
+      "bytes": 536576
+    }
+  ],
+  "metrics": {
+    "game_metamorphic": {
+      "value": {
+        "checks": 16,
+        "passed": 16,
+        "failed": 0,
+        "failures": []
+      }
+    },
+    "video_metamorphic": {
+      "value": {
+        "checks": 19,
+        "passed": 19,
+        "failed": 0,
+        "failures": []
+      }
+    },
+    "compile_count": {
+      "value": 929
+    },
+    "compile_ms_p50": {
+      "value": 2.903873100876808
+    },
+    "execute_ms_p50": {
+      "value": 28.742431662976742
+    }
+  },
+  "artifacts": [
+    {
+      "path": "/mnt/data_disk_2/lipeishuo/meta-lens/runs/semantic_metamorphic/mismatches.json",
+      "sha256": "1694e9aec2431373e82ceee9492c63b88f29a2f3a9a23214acd66a283b34e594"
+    }
+  ],
+  "notes": [
+    "No MetricFlow reference SQL supplied: this is a T3 compiler/metamorphic run, not a T1 differential result."
+  ],
+  "finished_at": "2026-12-13T14:03:44.965593+00:00",
+  "elapsed_seconds": 54.199766
+}

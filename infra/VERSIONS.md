@@ -1,0 +1,57 @@
+# 运行版本与兼容性
+
+> 本项目是单机、无 root 环境。以下区分“已实测组件”和“仅解压/预留、未完成端到端验收的组件”。
+
+## 1. 已实测核心组合
+
+| 组件 | 版本 | 证据 / 说明 |
+|---|---|---|
+| JDK | 17 | Spark 批处理实际运行环境 |
+| Apache Spark | 3.5.10 | PySpark 批处理 ODS→DWD→DWS |
+| Apache Iceberg | 1.7.1 | Spark Catalog 表实际写入、查询 |
+| Iceberg Spark runtime | `iceberg-spark-runtime-3.5_2.12-1.7.1.jar` | 与 Spark 3.5 / Scala 2.12 匹配 |
+| Python | 3.12（服务器 `.venv`） | pytest、DuckDB、语义层、分析模块 |
+| DuckDB | 2.0.1（服务器 `.venv`） | Parquet 服务层与 SQL 执行；TPC-H SF1 22/22 答案一致 |
+| sqlglot / pandas / numpy / statsmodels | 以 `pyproject.toml` 与服务器环境为准 | 语义层、血缘、因果与异常检测 |
+| Apache Kafka | 3.9.1 / Scala 2.13 | KRaft 单节点，主题 `meta_lens_events`，端口 9092 |
+| Apache Flink | 1.20.6 | standalone 集群，JobManager 8081；流式作业 `insert-into_paimon.meta_lens.dws_video_stream_minute` RUNNING |
+| Apache Paimon | 0.9.0 | `paimon-flink-1.20-0.9.0.jar`；`data/paimon` 下主键表 + 快照落盘，DuckDB 直读 parquet 验证 |
+
+官方兼容性参考：
+
+- Iceberg Multi-Engine Support：<https://iceberg.apache.org/multi-engine-support/>。Spark 3.5 应使用 `iceberg-spark-runtime-3.5_2.12` 或 `_2.13`，且不要额外打包 `iceberg-core`、`iceberg-parquet` 等模块造成依赖冲突。
+- Apache Spark 3.5 发布页：<https://spark.apache.org/releases/spark-release-3-5-5.html>。
+
+## 2. 流式湖仓生态（已跑通，单机验证）
+
+证据：`runs/lakehouse_ecosystem.json`、`runs/fault_recovery.json`（由 `scripts/verify_lakehouse.py`、`scripts/fault_recovery.py` 在服务器采集）。
+
+- 链路：Kafka（KRaft，单分区 `meta_lens_events`）→ Flink SQL（UTC 1 分钟滚动窗口聚合，`stream/flink_kafka_to_paimon.sql`）→ Paimon 主键表 `meta_lens.dws_video_stream_minute`（按 `dt` 分区，主键 `(dt, window_start, video_id)`）。
+- 流批对账：确定性回放 60,002 条事件（40 个视频 × 30 个窗口 + 2 条水位哨兵），批处理侧从 Kafka 原始事件重算，与 Paimon 落盘结果逐行比对：1,200 个已关闭窗口 / 1,200 行全部一致，0 条不一致。
+- 故障恢复：`kill -9` TaskManager 后，新实例注册、作业从 checkpoint 恢复（`restored=7`），恢复后第二批 10,001 条事件仍正常聚合且对账 0 不一致。
+- 启动：`source infra/env.sh && bash stream/start_lakehouse.sh`；回放：`python stream/replay_events.py --produce ...`；验证：`.venv/bin/python scripts/verify_lakehouse.py`；故障实验：`.venv/bin/python scripts/fault_recovery.py`。
+
+## 2.1 TPC-H SF1（公开基准）
+
+证据：`runs/tpch_duckdb.json`（`python -m bench.tpch_duckdb --sf 1`）。
+
+- DuckDB 2.0.1 内置 `tpch` 扩展现场生成 SF1 数据：lineitem 6,001,215 行。
+- 22 条查询全部执行成功，结果与 `tpch_answers(1.0)` 参考答案逐单元格一致（22/22）。
+- 22 查询总耗时 6.41s，中位 222ms，最大 1,008ms（服务器单机 256 vCPU，内存内执行，不含数据生成）。
+
+## 3. 已解压或配置，但未完成全套验收
+
+| 组件 | 版本 | 当前边界 |
+|---|---|---|
+| Flink Nexmark | 1.20.6 | `bench/nexmark.py` 仅提供真实 jar 编排入口；无 Nexmark 吞吐、p99、故障恢复实测 |
+| StarRocks | 未部署 | 服务层使用 DuckDB + Parquet 替代 |
+| Airflow / Marquez / Superset | 未部署 | 不能列为已实现 |
+
+## 4. 环境决策
+
+- 服务器无 root、无 Docker，因此不把 docker-compose 写成可运行交付。
+- `/mnt/data_disk` inode 已耗尽，所有工作目录与临时文件使用 `/mnt/data_disk_2/lipeishuo`。
+- Spark 使用本地模式；视频 DWD 的 760 万行维表广播曾触发 JVM 崩溃，改为排序合并连接，并在相关作业关闭 whole-stage codegen。
+- Flink 使用 `parent-first` classloader，否则 Paimon 读不到 `$FLINK_HOME/lib` 里的 Hadoop 客户端类（`NoClassDefFoundError: org/apache/hadoop/conf/Configuration`）。
+- Flink 集群、Kafka、平台服务均用 `setsid nohup` 启动，避免 SSH 会话结束时被 SIGHUP 杀掉。
+- 这些设置是当前环境的实测规避方案，不代表 Spark 3.5.10 + Iceberg 1.7.1 的通用最优配置。

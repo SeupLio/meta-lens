@@ -1,0 +1,15 @@
+{
+  "query_id": "game:self-test",
+  "parameters": {
+    "metrics": [
+      "picks"
+    ],
+    "group_by": [
+      "hero__primary_attr"
+    ]
+  },
+  "reference_sql": "SELECT\n  hero_src_10000.primary_attr AS hero__primary_attr\n  , SUM(subq_1.__picks) AS picks\nFROM (\n  SELECT\n    hero_id AS hero\n    , 1 AS __picks\n  FROM dwd.dota_player_match player_match_src_10000\n) subq_1\nLEFT OUTER JOIN\n  dim.hero hero_src_10000\nON\n  subq_1.hero = hero_src_10000.hero_id\nGROUP BY\n  hero_src_10000.primary_attr",
+  "generated_by": "metricflow-python-engine",
+  "metricflow_version": "0.214.0",
+  "dbt_project": "meta-lens-sample/game"
+}

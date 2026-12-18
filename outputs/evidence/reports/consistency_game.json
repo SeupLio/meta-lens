@@ -1,0 +1,26 @@
+{
+  "domain": "game",
+  "engine": "serving",
+  "checks": [
+    {
+      "metric": "picks",
+      "detail": 2536810.0,
+      "wide_table": 2536810.0,
+      "materialized": 2536810.0,
+      "rel_diff_wide": 0.0,
+      "rel_diff_mv": 0.0,
+      "ok": true
+    },
+    {
+      "metric": "wins",
+      "detail": 1268405.0,
+      "wide_table": 1268405.0,
+      "materialized": 1268405.0,
+      "rel_diff_wide": 0.0,
+      "rel_diff_mv": 0.0,
+      "ok": true
+    }
+  ],
+  "self_test": null,
+  "ok": true
+}

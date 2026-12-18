@@ -1,0 +1,173 @@
+{
+  "generated_at": "2026-12-17T08:46:41.234936+00:00",
+  "benchmark": "TPC-H",
+  "engine": "duckdb 2.0.1",
+  "scale_factor": 1.0,
+  "lineitem_rows": 6001215,
+  "query_count": 22,
+  "answers_matched": 22,
+  "total_ms": 6409.63,
+  "median_ms": 222.28,
+  "max_ms": 1008.03,
+  "data_generation_ms": 3945.43,
+  "queries": [
+    {
+      "query_nr": 1,
+      "elapsed_ms": 1008.03,
+      "rows": 4,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 2,
+      "elapsed_ms": 480.66,
+      "rows": 100,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 3,
+      "elapsed_ms": 194.27,
+      "rows": 10,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 4,
+      "elapsed_ms": 142.9,
+      "rows": 5,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 5,
+      "elapsed_ms": 409.94,
+      "rows": 5,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 6,
+      "elapsed_ms": 41.91,
+      "rows": 1,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 7,
+      "elapsed_ms": 339.01,
+      "rows": 4,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 8,
+      "elapsed_ms": 201.52,
+      "rows": 2,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 9,
+      "elapsed_ms": 490.48,
+      "rows": 175,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 10,
+      "elapsed_ms": 823.13,
+      "rows": 20,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 11,
+      "elapsed_ms": 99.5,
+      "rows": 1048,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 12,
+      "elapsed_ms": 269.71,
+      "rows": 2,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 13,
+      "elapsed_ms": 243.04,
+      "rows": 42,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 14,
+      "elapsed_ms": 119.11,
+      "rows": 1,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 15,
+      "elapsed_ms": 42.43,
+      "rows": 1,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 16,
+      "elapsed_ms": 161.59,
+      "rows": 18314,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 17,
+      "elapsed_ms": 260.69,
+      "rows": 1,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 18,
+      "elapsed_ms": 186.6,
+      "rows": 57,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 19,
+      "elapsed_ms": 337.69,
+      "rows": 1,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 20,
+      "elapsed_ms": 139.26,
+      "rows": 186,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 21,
+      "elapsed_ms": 300.22,
+      "rows": 100,
+      "answer_match": true,
+      "reason": ""
+    },
+    {
+      "query_nr": 22,
+      "elapsed_ms": 117.94,
+      "rows": 7,
+      "answer_match": true,
+      "reason": ""
+    }
+  ],
+  "ok": true,
+  "env": {
+    "cpu_count": 256
+  }
+}

@@ -1,0 +1,162 @@
+# 视频域语义模型（KuaiRand-27K 真实曝光日志，3.23 亿行）
+# 明细模型 video_impression 是唯一口径来源；video_daily 是同一口径的预聚合（一致性检测用）。
+domain: video
+shared_dimensions: [dt]
+
+semantic_models:
+  - name: video_impression
+    table: lake.dwd.video_impression
+    description: 用户×视频×曝光明细（一行 = 一次曝光）
+    entities:
+      - {name: user, type: foreign, expr: user_id}
+      - {name: video, type: foreign, expr: video_id}
+      - {name: author, type: foreign, expr: author_id}
+    dimensions:
+      - {name: dt, type: time, expr: dt, grains: [day, week, month], description: 曝光日期}
+      - {name: hour, type: categorical, expr: hour, description: 曝光小时（0-23）}
+      - {name: tab, type: categorical, expr: tab, description: 曝光所在 Tab}
+      - {name: video_type, type: categorical, expr: video_type}
+      - {name: upload_type, type: categorical, expr: upload_type}
+      - {name: tag, type: categorical, expr: tag, description: 视频一级标签}
+      - {name: is_rand, type: boolean, expr: is_rand, description: 是否随机曝光（KuaiRand 的实验设计）}
+      - {name: user_active_degree, type: categorical, expr: user_active_degree, description: 用户活跃度分层}
+    measures:
+      - {name: impressions, agg: count, expr: "1", description: 曝光次数}
+      - {name: clicks, agg: sum, expr: "CASE WHEN is_click THEN 1 ELSE 0 END"}
+      - {name: plays, agg: sum, expr: "CASE WHEN play_time_ms > 0 THEN 1 ELSE 0 END", description: 有点击播放的曝光}
+      - {name: long_views, agg: sum, expr: "CASE WHEN long_view THEN 1 ELSE 0 END", description: 长播放（完播代理）}
+      - {name: likes, agg: sum, expr: "CASE WHEN is_like THEN 1 ELSE 0 END"}
+      - {name: comments, agg: sum, expr: "CASE WHEN is_comment THEN 1 ELSE 0 END"}
+      - {name: follows, agg: sum, expr: "CASE WHEN is_follow THEN 1 ELSE 0 END"}
+      - {name: forwards, agg: sum, expr: "CASE WHEN is_forward THEN 1 ELSE 0 END"}
+      - {name: hates, agg: sum, expr: "CASE WHEN is_hate THEN 1 ELSE 0 END"}
+      - {name: rand_impressions, agg: sum, expr: "CASE WHEN is_rand THEN 1 ELSE 0 END"}
+      - {name: users, agg: count_distinct, expr: user_id}
+      - {name: videos, agg: count_distinct, expr: video_id}
+      - {name: authors, agg: count_distinct, expr: author_id}
+      - {name: play_time_ms, agg: sum, expr: play_time_ms}
+      - {name: duration_ms, agg: sum, expr: duration_ms}
+      - {name: avg_play_time_ms, agg: avg, expr: play_time_ms}
+      - {name: avg_watch_ratio, agg: avg, expr: "play_time_ms * 1.0 / NULLIF(duration_ms, 0)"}
+
+  - name: video
+    table: lake.dim.video
+    description: 视频维表（来自 KuaiRand items）
+    entities:
+      - {name: video, type: primary, expr: video_id}
+    dimensions:
+      - {name: video_type_name, type: categorical, expr: video_type_name}
+      - {name: upload_type_name, type: categorical, expr: upload_type_name}
+      - {name: tag_name, type: categorical, expr: tag_name}
+      - {name: duration_bucket, type: categorical, expr: duration_bucket, description: 时长分桶（<15s/15-60s/1-3min/>3min）}
+    measures:
+      - {name: video_count, agg: count, expr: "1"}
+
+  - name: user
+    table: lake.dim.user
+    description: 用户维表（来自 KuaiRand users）
+    entities:
+      - {name: user, type: primary, expr: user_id}
+    dimensions:
+      - {name: active_degree, type: categorical, expr: user_active_degree}
+      - {name: is_live_streamer, type: boolean, expr: is_live_streamer}
+      - {name: register_days_range, type: categorical, expr: register_days_range}
+      - {name: fans_range, type: categorical, expr: fans_user_num_range}
+    measures:
+      - {name: user_count, agg: count, expr: "1"}
+
+  - name: video_daily
+    table: lake.dws.video_daily
+    description: 视频×日预聚合（与明细同口径，用于一致性检测与看板加速）
+    grain: day
+    entities:
+      - {name: video, type: foreign, expr: video_id}
+    dimensions:
+      - {name: dt, type: time, expr: dt, grains: [day, week, month]}
+    measures:
+      - {name: impressions, agg: sum, expr: impressions}
+      - {name: clicks, agg: sum, expr: clicks}
+      - {name: plays, agg: sum, expr: plays}
+      - {name: long_views, agg: sum, expr: long_views}
+      - {name: likes, agg: sum, expr: likes}
+      - {name: comments, agg: sum, expr: comments}
+      - {name: follows, agg: sum, expr: follows}
+      - {name: hates, agg: sum, expr: hates}
+      - {name: play_time_ms, agg: sum, expr: play_time_ms}
+      - {name: duration_ms, agg: sum, expr: duration_ms}
+      - {name: users, agg: count_distinct, expr: video_id}
+
+metrics:
+  # ---------------- 规模 ----------------
+  - {name: impressions, type: simple, measure: video_impression.impressions, owner: video-analytics,
+     format: number, tier: core, description: "曝光次数（一行=一次曝光）"}
+  - {name: clicks, type: simple, measure: video_impression.clicks, owner: video-analytics, format: number,
+     tier: core}
+  - {name: plays, type: simple, measure: video_impression.plays, owner: video-analytics, format: number}
+  - {name: long_views, type: simple, measure: video_impression.long_views, owner: video-analytics,
+     format: number, tier: core}
+  - {name: likes, type: simple, measure: video_impression.likes, owner: video-analytics, format: number}
+  - {name: comments, type: simple, measure: video_impression.comments, owner: video-analytics, format: number}
+  - {name: follows, type: simple, measure: video_impression.follows, owner: video-analytics, format: number}
+  - {name: forwards, type: simple, measure: video_impression.forwards, owner: video-analytics, format: number}
+  - {name: hates, type: simple, measure: video_impression.hates, owner: video-analytics, format: number}
+  - {name: active_users, type: simple, measure: video_impression.users, owner: video-analytics,
+     format: number, tier: core, description: "去重用户数（DAU 口径）"}
+  - {name: active_videos, type: simple, measure: video_impression.videos, owner: video-analytics,
+     format: number, tier: core}
+  - {name: active_authors, type: simple, measure: video_impression.authors, owner: video-analytics,
+     format: number}
+  - {name: rand_impressions, type: simple, measure: video_impression.rand_impressions, owner: video-analytics,
+     format: number, description: "随机曝光次数（KuaiRand 无偏实验组）"}
+
+  # ---------------- 转化率（比率后算） ----------------
+  - {name: ctr, type: ratio, numerator: video_impression.clicks, denominator: video_impression.impressions,
+     owner: video-analytics, format: percent, tier: core, description: "点击率 = 点击 / 曝光"}
+  - {name: play_rate, type: ratio, numerator: video_impression.plays, denominator: video_impression.impressions,
+     owner: video-analytics, format: percent}
+  - {name: long_view_rate, type: ratio, numerator: video_impression.long_views,
+     denominator: video_impression.plays, owner: video-analytics, format: percent, tier: core,
+     description: "长播率 = 长播 / 播放（完播代理指标）"}
+  - {name: like_rate, type: ratio, numerator: video_impression.likes, denominator: video_impression.clicks,
+     owner: video-analytics, format: percent}
+  - {name: comment_rate, type: ratio, numerator: video_impression.comments,
+     denominator: video_impression.clicks, owner: video-analytics, format: percent}
+  - {name: follow_rate, type: ratio, numerator: video_impression.follows, denominator: video_impression.clicks,
+     owner: video-analytics, format: percent}
+  - {name: forward_rate, type: ratio, numerator: video_impression.forwards,
+     denominator: video_impression.clicks, owner: video-analytics, format: percent}
+  - {name: hate_rate, type: ratio, numerator: video_impression.hates, denominator: video_impression.clicks,
+     owner: video-analytics, format: percent, description: "负反馈率（不感兴趣）"}
+
+  # ---------------- 消费深度 ----------------
+  - {name: avg_play_time_ms, type: simple, measure: video_impression.avg_play_time_ms, owner: video-analytics,
+     format: duration}
+  - {name: avg_play_time_s, type: derived, expr: "{avg_play_time_ms} / 1000", owner: video-analytics,
+     format: duration, tier: core}
+  - {name: avg_watch_ratio, type: simple, measure: video_impression.avg_watch_ratio, owner: video-analytics,
+     format: percent, tier: core, description: "平均观看完成度（逐条 play_time/duration 的均值）"}
+  - {name: play_time_ms, type: simple, measure: video_impression.play_time_ms, owner: video-analytics,
+     format: duration}
+  - {name: total_watch_hours, type: derived, expr: "{play_time_ms} / 3600000.0", owner: video-analytics,
+     format: duration, tier: core}
+  - {name: impressions_per_user, type: derived, expr: "{impressions} * 1.0 / NULLIF({active_users}, 0)",
+     owner: video-analytics, format: number}
+  - {name: impressions_per_video, type: derived, expr: "{impressions} * 1.0 / NULLIF({active_videos}, 0)",
+     owner: video-analytics, format: number}
+
+  # ---------------- 占比 / 累计 / 留存 ----------------
+  - {name: rand_share, type: share, measure: video_impression.rand_impressions,
+     partition_by: [video_impression__dt], owner: video-analytics, format: percent,
+     description: "随机曝光占比（实验组占比，按日窗口）"}
+  - {name: watch_hours_cum, type: cumulative, of: total_watch_hours, owner: video-analytics, format: duration,
+     description: "累计观看小时数"}
+  - {name: user_retention_d1, type: retention, entity: user, activity_model: video_impression, day_n: 1,
+     owner: video-analytics, format: percent, description: "用户次日留存（全历史首次活跃为 cohort）"}
+
+  # ---------------- 预聚合模型上的同口径指标（一致性检测） ----------------
+  - {name: impressions_dws, type: simple, measure: video_daily.impressions, owner: video-analytics,
+     format: number, tier: experimental, description: "从 video_daily 预聚合表读到的曝光（与 impressions 必须一致）"}
+  - {name: clicks_dws, type: simple, measure: video_daily.clicks, owner: video-analytics,
+     format: number, tier: experimental}
+  - {name: long_views_dws, type: simple, measure: video_daily.long_views, owner: video-analytics,
+     format: number, tier: experimental}

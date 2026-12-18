@@ -1,0 +1,233 @@
+[
+  {
+    "query": "projection",
+    "sql": "SELECT match_id, win, kills FROM sample_player ORDER BY match_id",
+    "baseline_rows": 25130,
+    "predicted_edges": 3,
+    "data_truth_edges": 0,
+    "control_truth_edges": 9,
+    "data": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0
+    },
+    "control_truth_size": 9,
+    "false_positive_sample": [],
+    "false_negative_sample": [
+      [
+        "sample_player",
+        "kills",
+        "match_id"
+      ],
+      [
+        "sample_player",
+        "kills",
+        "win"
+      ],
+      [
+        "sample_player",
+        "match_id",
+        "kills"
+      ],
+      [
+        "sample_player",
+        "match_id",
+        "win"
+      ],
+      [
+        "sample_player",
+        "win",
+        "kills"
+      ],
+      [
+        "sample_player",
+        "win",
+        "match_id"
+      ]
+    ]
+  },
+  {
+    "query": "aggregate",
+    "sql": "SELECT hero_id, SUM(kills) AS kills, AVG(deaths) AS deaths FROM sample_player GROUP BY hero_id ORDER BY hero_id",
+    "baseline_rows": 127,
+    "predicted_edges": 3,
+    "data_truth_edges": 6,
+    "control_truth_edges": 3,
+    "data": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 4,
+      "precision": 0.6666666666666666,
+      "recall": 0.3333333333333333,
+      "f1": 0.4444444444444444
+    },
+    "control_truth_size": 3,
+    "false_positive_sample": [],
+    "false_negative_sample": [
+      [
+        "sample_player",
+        "deaths",
+        "hero_id"
+      ],
+      [
+        "sample_player",
+        "deaths",
+        "kills"
+      ],
+      [
+        "sample_player",
+        "hero_id",
+        "deaths"
+      ],
+      [
+        "sample_player",
+        "hero_id",
+        "kills"
+      ],
+      [
+        "sample_player",
+        "kills",
+        "deaths"
+      ],
+      [
+        "sample_player",
+        "kills",
+        "hero_id"
+      ]
+    ]
+  },
+  {
+    "query": "filter_control",
+    "sql": "SELECT dt, region, COUNT(*) AS picks FROM sample_player WHERE lobby_type = 7 GROUP BY dt, region ORDER BY dt, region",
+    "baseline_rows": 0,
+    "predicted_edges": 3,
+    "data_truth_edges": 0,
+    "control_truth_edges": 0,
+    "data": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0
+    },
+    "control_truth_size": 0,
+    "false_positive_sample": [
+      [
+        "SELECT COUNT(*) AS \"picks\" FROM \"sample_player\" AS \"sample_player\" WHERE \"sample_player\".\"lobby_type\" = 7 GROUP BY \"sample_player\".\"dt\", \"sample_player\".\"region\" ORDER BY \"dt\" NULLS LAST, \"region\" NULLS LAST",
+        "picks",
+        "picks"
+      ],
+      [
+        "sample_player",
+        "dt",
+        "dt"
+      ],
+      [
+        "sample_player",
+        "region",
+        "region"
+      ]
+    ],
+    "false_negative_sample": []
+  },
+  {
+    "query": "join_aggregate",
+    "sql": "SELECT m.match_id, m.duration_s, COUNT(*) AS n\n                  FROM sample_match m JOIN sample_player p ON m.match_id = p.match_id\n                  WHERE p.lobby_type = 7 GROUP BY m.match_id, m.duration_s ORDER BY m.match_id",
+    "baseline_rows": 0,
+    "predicted_edges": 3,
+    "data_truth_edges": 0,
+    "control_truth_edges": 0,
+    "data": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0
+    },
+    "control_truth_size": 0,
+    "false_positive_sample": [
+      [
+        "SELECT COUNT(*) AS \"n\" FROM \"sample_match\" AS \"m\" JOIN \"sample_player\" AS \"p\" ON \"m\".\"match_id\" = \"p\".\"match_id\" WHERE \"p\".\"lobby_type\" = 7 GROUP BY \"m\".\"match_id\", \"m\".\"duration_s\" ORDER BY \"match_id\" NULLS LAST",
+        "n",
+        "n"
+      ],
+      [
+        "sample_match",
+        "duration_s",
+        "duration_s"
+      ],
+      [
+        "sample_match",
+        "match_id",
+        "match_id"
+      ]
+    ],
+    "false_negative_sample": []
+  },
+  {
+    "query": "video_ratio_parts",
+    "sql": "SELECT video_type, tag,\n                         SUM(CASE WHEN is_click THEN 1 ELSE 0 END) AS clicks,\n                         COUNT(*) AS impressions\n                  FROM sample_video GROUP BY video_type, tag ORDER BY video_type, tag",
+    "baseline_rows": 40,
+    "predicted_edges": 4,
+    "data_truth_edges": 4,
+    "control_truth_edges": 4,
+    "data": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 3,
+      "precision": 0.25,
+      "recall": 0.25,
+      "f1": 0.25
+    },
+    "control_truth_size": 4,
+    "false_positive_sample": [
+      [
+        "SELECT COUNT(*) AS \"impressions\" FROM \"sample_video\" AS \"sample_video\" GROUP BY \"sample_video\".\"video_type\", \"sample_video\".\"tag\" ORDER BY \"video_type\" NULLS LAST, \"tag\" NULLS LAST",
+        "impressions",
+        "impressions"
+      ],
+      [
+        "sample_video",
+        "video_type",
+        "video_type"
+      ]
+    ],
+    "false_negative_sample": [
+      [
+        "sample_video",
+        "is_click",
+        "impressions"
+      ],
+      [
+        "sample_video",
+        "is_click",
+        "tag"
+      ],
+      [
+        "sample_video",
+        "is_click",
+        "video_type"
+      ],
+      [
+        "sample_video",
+        "tag",
+        "clicks"
+      ],
+      [
+        "sample_video",
+        "tag",
+        "impressions"
+      ],
+      [
+        "sample_video",
+        "tag",
+        "video_type"
+      ]
+    ]
+  }
+]

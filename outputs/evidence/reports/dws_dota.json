@@ -1,0 +1,24 @@
+{
+  "hero_daily": 1031664,
+  "player_daily": 982301,
+  "region_daily": 19138,
+  "elapsed_s": 93.6,
+  "reconcile": {
+    "dwd_picks_to_hero_daily": {
+      "upstream": 2536810,
+      "downstream": 2536810,
+      "ok": true
+    },
+    "dwd_picks_to_region_daily": {
+      "upstream": 2536810,
+      "downstream": 2536810,
+      "ok": true
+    },
+    "player_daily_matches_lte_dwd": {
+      "upstream": 982301,
+      "downstream": 982301,
+      "ok": true
+    },
+    "_all_ok": true
+  }
+}

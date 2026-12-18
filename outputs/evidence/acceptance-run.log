@@ -1,0 +1,427 @@
+[sync] 0.78 MB -> /mnt/data_disk_2/lipeishuo/meta-lens
+........................................................................ [ 59%]
+..................................................                       [100%]
+122 passed in 3.44s
+{
+  "cases": {
+    "row_drop": {
+      "blocked": true,
+      "checks": [
+        {
+          "name": "volume",
+          "type": "row_count_min",
+          "ok": false,
+          "actual": 5,
+          "min": 10
+        },
+        {
+          "name": "pk",
+          "type": "unique",
+          "ok": true,
+          "duplicates": 0
+        },
+        {
+          "name": "nulls",
+          "type": "null_rate_max",
+          "ok": true,
+          "actual": 0.0,
+          "max": 0.1
+        },
+        {
+          "name": "range",
+          "type": "range",
+          "ok": true,
+          "violations": 0,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "drift",
+          "type": "mean_shift_max",
+          "ok": true,
+          "actual_mean": 2.0,
+          "baseline_mean": 4.5,
+          "shift": 2.5,
+          "max_shift": 8.67
+        }
+      ]
+    },
+    "duplicate_pk": {
+      "blocked": true,
+      "checks": [
+        {
+          "name": "volume",
+          "type": "row_count_min",
+          "ok": true,
+          "actual": 11,
+          "min": 10
+        },
+        {
+          "name": "pk",
+          "type": "unique",
+          "ok": false,
+          "duplicates": 1
+        },
+        {
+          "name": "nulls",
+          "type": "null_rate_max",
+          "ok": true,
+          "actual": 0.0,
+          "max": 0.1
+        },
+        {
+          "name": "range",
+          "type": "range",
+          "ok": true,
+          "violations": 0,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "drift",
+          "type": "mean_shift_max",
+          "ok": true,
+          "actual_mean": 4.090909090909091,
+          "baseline_mean": 4.5,
+          "shift": 0.40909090909090917,
+          "max_shift": 8.67
+        }
+      ]
+    },
+    "null_spike": {
+      "blocked": true,
+      "checks": [
+        {
+          "name": "volume",
+          "type": "row_count_min",
+          "ok": true,
+          "actual": 10,
+          "min": 10
+        },
+        {
+          "name": "pk",
+          "type": "unique",
+          "ok": true,
+          "duplicates": 0
+        },
+        {
+          "name": "nulls",
+          "type": "null_rate_max",
+          "ok": false,
+          "actual": 0.5,
+          "max": 0.1
+        },
+        {
+          "name": "range",
+          "type": "range",
+          "ok": false,
+          "violations": 5,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "drift",
+          "type": "mean_shift_max",
+          "ok": true,
+          "actual_mean": 7.0,
+          "baseline_mean": 4.5,
+          "shift": 2.5,
+          "max_shift": 8.67
+        }
+      ]
+    },
+    "out_of_range": {
+      "blocked": true,
+      "checks": [
+        {
+          "name": "volume",
+          "type": "row_count_min",
+          "ok": true,
+          "actual": 10,
+          "min": 10
+        },
+        {
+          "name": "pk",
+          "type": "unique",
+          "ok": true,
+          "duplicates": 0
+        },
+        {
+          "name": "nulls",
+          "type": "null_rate_max",
+          "ok": true,
+          "actual": 0.0,
+          "max": 0.1
+        },
+        {
+          "name": "range",
+          "type": "range",
+          "ok": false,
+          "violations": 1,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "drift",
+          "type": "mean_shift_max",
+          "ok": false,
+          "actual_mean": 14.6,
+          "baseline_mean": 4.5,
+          "shift": 10.1,
+          "max_shift": 8.67
+        }
+      ]
+    },
+    "distribution_drift": {
+      "blocked": true,
+      "checks": [
+        {
+          "name": "volume",
+          "type": "row_count_min",
+          "ok": true,
+          "actual": 10,
+          "min": 10
+        },
+        {
+          "name": "pk",
+          "type": "unique",
+          "ok": true,
+          "duplicates": 0
+        },
+        {
+          "name": "nulls",
+          "type": "null_rate_max",
+          "ok": true,
+          "actual": 0.0,
+          "max": 0.1
+        },
+        {
+          "name": "range",
+          "type": "range",
+          "ok": true,
+          "violations": 0,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "drift",
+          "type": "mean_shift_max",
+          "ok": false,
+          "actual_mean": 50.5,
+          "baseline_mean": 4.5,
+          "shift": 46.0,
+          "max_shift": 8.67
+        }
+      ]
+    }
+  },
+  "all_blocked": true
+}
+{
+  "domain": "game",
+  "engine": "serving",
+  "checks": [
+    {
+      "metric": "picks",
+      "detail": 2536810.0,
+      "wide_table": 2536810.0,
+      "materialized": 2536810.0,
+      "rel_diff_wide": 0.0,
+      "rel_diff_mv": 0.0,
+      "ok": true
+    },
+    {
+      "metric": "wins",
+      "detail": 1268405.0,
+      "wide_table": 1268405.0,
+      "materialized": 1268405.0,
+      "rel_diff_wide": 0.0,
+      "rel_diff_mv": 0.0,
+      "ok": true
+    }
+  ],
+  "self_test": null,
+  "ok": true
+}
+{
+  "domain": "video",
+  "engine": "serving",
+  "checks": [
+    {
+      "metric": "impressions",
+      "detail": 3235996.0,
+      "wide_table": 3235996.0,
+      "materialized": 3235996.0,
+      "rel_diff_wide": 0.0,
+      "rel_diff_mv": 0.0,
+      "ok": true
+    },
+    {
+      "metric": "clicks",
+      "detail": 1223163.0,
+      "wide_table": 1223163.0,
+      "materialized": 1223163.0,
+      "rel_diff_wide": 0.0,
+      "rel_diff_mv": 0.0,
+      "ok": true
+    },
+    {
+      "metric": "long_views",
+      "detail": 841198.0,
+      "wide_table": 841198.0,
+      "materialized": 841198.0,
+      "rel_diff_wide": 0.0,
+      "rel_diff_mv": 0.0,
+      "ok": true
+    }
+  ],
+  "self_test": null,
+  "ok": true
+}
+{
+  "game": {
+    "card_count": 38,
+    "incomplete": [],
+    "dir": "/mnt/data_disk_2/lipeishuo/meta-lens/metric_platform/build/cards/game"
+  },
+  "video": {
+    "card_count": 34,
+    "incomplete": [],
+    "dir": "/mnt/data_disk_2/lipeishuo/meta-lens/metric_platform/build/cards/video"
+  },
+  "incomplete_cards": 0,
+  "total_cards": 72,
+  "site": "/mnt/data_disk_2/lipeishuo/meta-lens/metric_platform/build/index.html"
+}
+{
+  "schema_version": 1,
+  "benchmark": "semantic_metamorphic",
+  "tier": "T3",
+  "status": "completed",
+  "started_at": "2026-12-13T15:28:39.293213+00:00",
+  "commit": "unknown",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "cpu_count": 256,
+    "hostname": "ruc-ESC8000A-E12",
+    "executable": "/mnt/data_disk_2/lipeishuo/meta-lens/.venv/bin/python"
+  },
+  "datasets": [
+    {
+      "name": "serving",
+      "path": "data/serving/serving.duckdb",
+      "exists": true,
+      "sha256": "88b79f7c9675acac064639f38cf6e7063ba008f81cb808da4b4ebf6078925851",
+      "rows": null,
+      "bytes": 536576
+    }
+  ],
+  "metrics": {
+    "game_metamorphic": {
+      "value": {
+        "checks": 16,
+        "passed": 16,
+        "failed": 0,
+        "failures": []
+      }
+    },
+    "video_metamorphic": {
+      "value": {
+        "checks": 19,
+        "passed": 19,
+        "failed": 0,
+        "failures": []
+      }
+    },
+    "compile_count": {
+      "value": 929
+    },
+    "compile_ms_p50": {
+      "value": 2.4865660816431046
+    },
+    "execute_ms_p50": {
+      "value": 24.139540269970894
+    }
+  },
+  "artifacts": [
+    {
+      "path": "/mnt/data_disk_2/lipeishuo/meta-lens/runs/semantic_metamorphic/mismatches.json",
+      "sha256": "1d7abc4f9090daefaaca2b5997a4e81d613ac933c47907fb2c88503043c9c4a0"
+    }
+  ],
+  "notes": [
+    "No MetricFlow reference SQL supplied: this is a T3 compiler/metamorphic run, not a T1 differential result."
+  ],
+  "finished_at": "2026-12-13T15:29:20.660295+00:00",
+  "elapsed_seconds": 41.367105
+}
+{
+  "schema_version": 1,
+  "benchmark": "lineage_perturbation",
+  "tier": "T2",
+  "status": "completed",
+  "started_at": "2026-12-13T15:29:21.035689+00:00",
+  "commit": "unknown",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "cpu_count": 256,
+    "hostname": "ruc-ESC8000A-E12",
+    "executable": "/mnt/data_disk_2/lipeishuo/meta-lens/.venv/bin/python"
+  },
+  "datasets": [
+    {
+      "name": "serving",
+      "path": "data/serving/serving.duckdb",
+      "exists": true,
+      "sha256": "88b79f7c9675acac064639f38cf6e7063ba008f81cb808da4b4ebf6078925851",
+      "rows": null,
+      "bytes": 536576
+    }
+  ],
+  "metrics": {
+    "sample_player_rows": {
+      "value": 25130
+    },
+    "sample_match_rows": {
+      "value": 2513
+    },
+    "sample_video_rows": {
+      "value": 32734
+    },
+    "queries": {
+      "value": 5
+    },
+    "combined_lineage": {
+      "value": {
+        "tp": 7,
+        "fp": 8,
+        "fn": 18,
+        "precision": 0.4666666666666667,
+        "recall": 0.28,
+        "f1": 0.35000000000000003
+      }
+    },
+    "data_dependency_truth_size": {
+      "value": 10
+    },
+    "control_dependency_truth_size": {
+      "value": 16
+    }
+  },
+  "artifacts": [
+    {
+      "path": "/mnt/data_disk_2/lipeishuo/meta-lens/runs/lineage_perturbation/details.json",
+      "sha256": "d8d162e04f696bd9960804b69937ffe5805f8f12a5fd6b78accc3a1362db69c0"
+    }
+  ],
+  "notes": [
+    "Parser currently emits data-flow edges only; control truth is reported separately and not credited as parser recall.",
+    "Ground truth uses deterministic real-data samples, not TPC-DS/BIRD; this run validates the perturbation method and implementation."
+  ],
+  "finished_at": "2026-12-13T15:29:33.809536+00:00",
+  "elapsed_seconds": 12.77388
+}
+/mnt/data_disk_2/lipeishuo/meta-lens/serve/site/index.html
+Acceptance checks completed. Review reports/, runs/**/latest.json and serve/site/data.json.

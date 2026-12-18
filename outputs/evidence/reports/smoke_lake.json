@@ -1,0 +1,42 @@
+{
+  "steps": [
+    {
+      "step": "create_table",
+      "ok": true
+    },
+    {
+      "step": "append",
+      "rows": 5000,
+      "ok": true
+    },
+    {
+      "step": "merge",
+      "amount": 999.0,
+      "ok": true
+    },
+    {
+      "step": "snapshots",
+      "count": 2,
+      "ok": true
+    },
+    {
+      "step": "rewrite_data_files",
+      "files_before": 2,
+      "files_after": 2,
+      "ok": true
+    },
+    {
+      "step": "partition_pruning",
+      "ok": true
+    }
+  ],
+  "snapshots": [
+    "2491820940139841225",
+    "4392711510922852668"
+  ],
+  "elapsed_s": 7.4,
+  "spark_version": "3.5.10",
+  "iceberg_version": "hadoop",
+  "warehouse": "/mnt/data_disk_2/lipeishuo/meta-lens/data/warehouse",
+  "ok": true
+}

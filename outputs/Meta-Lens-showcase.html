@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><style id="qw-theme">:root {
+  --color-bg: #121218 !important;
+  --color-text: #e4e4ed !important;
+  --chat-column-base: 720px !important;
+  --chat-column-max: 720px !important;
+  --color-navbar-bg: #1a1a24 !important;
+  --color-navbar-fg: #e4e4ed !important;
+  --color-navbar-divider: #ffffff1f !important;
+  --color-leftnav-bg: #1a1a24 !important;
+  --color-bg-chat-view: #121218 !important;
+  --color-bg-secondary: #1a1a24 !important;
+  --color-bg-tertiary: #1e1e2a !important;
+  --color-bg-hover: #2a2a38 !important;
+  --color-surface: #1e1e2a !important;
+  --color-surface-hover: #2a2a38 !important;
+  --color-surface-active: #353546 !important;
+  --color-border: #ffffff1f !important;
+  --color-border-light: #ffffff0f !important;
+  --color-border-strong: #3a3a4e !important;
+  --background-toggle-off-default: #fff0 !important;
+  --color-primary: #8575ff !important;
+  --color-primary-dark: #4200db !important;
+  --color-primary-light: #8575ff !important;
+  --color-primary-bg: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-primary-hover-border: #4200db !important;
+  --color-nav-icon-active: #8575ff !important;
+  --color-nav-hover-border: #8575ff !important;
+  --color-primary-alpha-3: color-mix(in srgb, #8575ff 3%, transparent) !important;
+  --color-primary-alpha-5: color-mix(in srgb, #8575ff 5%, transparent) !important;
+  --color-primary-alpha-8: color-mix(in srgb, #8575ff 8%, transparent) !important;
+  --color-primary-alpha-12: color-mix(in srgb, #8575ff 12%, transparent) !important;
+  --color-primary-alpha-15: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-primary-alpha-20: color-mix(in srgb, #8575ff 20%, transparent) !important;
+  --color-primary-alpha-25: color-mix(in srgb, #8575ff 25%, transparent) !important;
+  --color-primary-alpha-30: color-mix(in srgb, #8575ff 30%, transparent) !important;
+  --color-primary-alpha-40: color-mix(in srgb, #8575ff 40%, transparent) !important;
+  --color-primary-alpha-50: color-mix(in srgb, #8575ff 50%, transparent) !important;
+  --color-primary-alpha-60: color-mix(in srgb, #8575ff 60%, transparent) !important;
+  --color-primary-subtle: color-mix(in srgb, #8575ff 25%, transparent) !important;
+  --color-primary-border: color-mix(in srgb, #8575ff 50%, transparent) !important;
+  --color-focus-ring: #8575ff !important;
+  --color-sidebar-hover: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-sidebar-hover-solid: color-mix(in srgb, #8575ff 12%, #121218) !important;
+  --block-selection-outline-offset: 2px !important;
+  --color-accent: #8575ff !important;
+  --color-accent-foreground: #8575ff !important;
+  --color-accent-dark: #4200db !important;
+  --color-accent-light: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-accent-inverse: #fff !important;
+  --color-link: #8575ff !important;
+  --color-brand-ai-gradient-start: #6842ff !important;
+  --color-brand-ai-gradient-mid: #d600ba !important;
+  --color-brand-ai-gradient-end: #ff4b14 !important;
+  --color-brand-kiro: #9147ff !important;
+  --color-primary-gradient-end: color-mix(in srgb, #8575ff 35%, transparent) !important;
+  --color-primary-bg-solid: #1a1530 !important;
+  --color-user-bubble: #333843 !important;
+  --color-user-bubble-text: #e4e4ed !important;
+  --color-text-secondary: #a0a0b4 !important;
+  --color-text-tertiary: #8a8a9a !important;
+  --color-text-muted: #8a8a9a !important;
+  --color-text-on-primary: #fff !important;
+  --color-success: #4ade80 !important;
+  --color-success-dark: #00802f !important;
+  --color-success-light: #d9ffd6 !important;
+  --color-success-hover: #005c26 !important;
+  --color-success-bg: #1c2c22 !important;
+  --color-success-border: #0e3d1c !important;
+  --color-success-foreground: #4ade80 !important;
+  --color-success-dark-foreground: #00802f !important;
+  --color-success-text: #4ade80 !important;
+  --color-error: #ff6b6b !important;
+  --color-error-dark: #db0000 !important;
+  --color-error-light: #ffe0e0 !important;
+  --color-error-hover: #3b1a24 !important;
+  --color-error-bg: #3b1a24 !important;
+  --color-error-border: #5e1a24 !important;
+  --color-error-active-border: #db0000 !important;
+  --color-error-foreground: #ff6b6b !important;
+  --color-error-dark-foreground: #db0000 !important;
+  --color-error-inverse: #fff !important;
+  --color-error-text: #ff6b6b !important;
+  --color-warning: #fbbf24 !important;
+  --color-warning-dark: #573a00 !important;
+  --color-warning-light: #fffbbd !important;
+  --color-warning-hover: #db9200 !important;
+  --color-warning-bg: #3d3520 !important;
+  --color-warning-border: #5e4a1a !important;
+  --color-warning-foreground: #fbbf24 !important;
+  --color-warning-dark-foreground: #573a00 !important;
+  --color-warning-inverse: #573a00 !important;
+  --color-surface-warning: #fffbbd !important;
+  --color-text-warning: #573a00 !important;
+  --color-info: #60a5fa !important;
+  --color-info-dark: #006ce0 !important;
+  --color-info-light: #d1f1ff !important;
+  --color-info-hover: #003b8f !important;
+  --color-info-bg: #1a2a42 !important;
+  --color-info-border: #0f3d6e !important;
+  --color-info-foreground: #60a5fa !important;
+  --color-info-dark-foreground: #002a66 !important;
+  --color-info-inverse: #fff !important;
+  --color-overlay: #000000b3 !important;
+  --color-shadow: #0000004d !important;
+  --color-hover: #ffffff0d !important;
+  --color-tooltip-bg: #1e1e2af2 !important;
+  --color-tooltip-text: #e4e4ed !important;
+  --color-voice-purple: #8575ff !important;
+  --color-voice-purple-dark: #4200db !important;
+  --color-voice-purple-light: #8575ff !important;
+  --color-voice-red: #ff6b6b !important;
+  --color-voice-red-dark: #db0000 !important;
+  --color-voice-amber: #fbbf24 !important;
+  --color-voice-purple-glow: #8575ff66 !important;
+  --color-voice-red-glow: #db000066 !important;
+  --font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  --font-mono: "SF Mono", "Monaco", "Menlo", "Consolas", monospace !important;
+  --text-2xs: .5625rem !important;
+  --text-xs: .625rem !important;
+  --text-sm: .6875rem !important;
+  --text-base: .75rem !important;
+  --text-md: .8125rem !important;
+  --text-lg: .875rem !important;
+  --text-xl: 1rem !important;
+  --text-2xl: 1.125rem !important;
+  --text-3xl: 1.25rem !important;
+  --text-4xl: 1.5rem !important;
+  --text-5xl: 2rem !important;
+  --spacing-1: calc(.25rem * 1) !important;
+  --spacing-1-5: calc(.25rem * 1.5) !important;
+  --spacing-2: calc(.25rem * 2) !important;
+  --spacing-3: calc(.25rem * 3) !important;
+  --spacing-4: calc(.25rem * 4) !important;
+  --spacing-5: calc(.25rem * 5) !important;
+  --spacing-6: calc(.25rem * 6) !important;
+  --spacing-7: calc(.25rem * 7) !important;
+  --spacing-8: calc(.25rem * 8) !important;
+  --spacing-9: calc(.25rem * 9) !important;
+  --spacing-10: calc(.25rem * 10) !important;
+  --border-radius-rounded-lg: 8px !important;
+  --radius-sm: 6px !important;
+  --radius-md: 10px !important;
+  --radius-card: 12px !important;
+  --radius-lg: 16px !important;
+  --radius-pill: 8px !important;
+  --shadow-sm: 0 1px 2px #0003 !important;
+  --shadow-md: 0 4px 12px #0000004d !important;
+  --shadow-lg: 0 4px 16px 4px #0006, 0 2px 6px 1px #0006 !important;
+  --color-success-bg-solid: #1a3d28 !important;
+  --color-error-bg-solid: #4a2028 !important;
+  --color-error-border-solid: #5e1a24 !important;
+  --color-warning-bg-solid: #4a3a1e !important;
+  --color-warning-text: #fbbf24 !important;
+  --color-info-bg-solid: #1a3050 !important;
+  --color-info-bg-solid-alt: #222240 !important;
+  --color-info-text: #60a5fa !important;
+  --color-info-text-alt: #818cf8 !important;
+  --color-emerald: #34d399 !important;
+  --color-teal: #5eead4 !important;
+  --color-code-bg: #1e1e2a !important;
+  --color-code-header-bg: #252535 !important;
+  --color-code-text: #e4e4ed !important;
+  --color-code-border: #2e2e3e !important;
+  --color-code-muted: #6e6e82 !important;
+  --color-inline-code-bg: #1e1e2a !important;
+  --color-inline-code-text: #e4e4ed !important;
+  --color-inline-code-border: #2e2e3e !important;
+  --color-scrollbar-thumb: #3a3a4e !important;
+  --color-scrollbar-track: transparent !important;
+  --qs-data-cat-01: #6366f1 !important;
+  --qs-data-cat-02: #f59e0b !important;
+  --qs-data-cat-03: #06b6d4 !important;
+  --qs-data-cat-04: #a78bfa !important;
+  --qs-data-cat-05: #22c55e !important;
+  --qs-data-cat-06: #0284c7 !important;
+  --qs-data-cat-07: #e879f9 !important;
+  --qs-data-cat-08: #a3e635 !important;
+  --qs-data-cat-09: #60a5fa !important;
+  --qs-data-cat-10: #f9a8d4 !important;
+  --qs-data-cat-11: #f97316 !important;
+  --qs-data-cat-12: #5eead4 !important;
+  --qs-data-cat-other: #a3a3a3 !important;
+  --qs-content: #06080b !important;
+  --qs-main: #131920 !important;
+  --qs-primary-foreground: #f9f9fb !important;
+  --qs-secondary-foreground: #b4b4bb !important;
+  --qs-tertiary-foreground: #8a8a9a !important;
+  --qs-placeholder-foreground: #b4b4bb !important;
+  --qs-divider: #333843 !important;
+  --qs-default-border: #8c8c94 !important;
+  --qs-neutral-soft: #656871 !important;
+  --qs-neutral-gray-50: #1e1e2a !important;
+  --qs-tertiary-background: #1e1e2a !important;
+  --qs-action-hover: #1b232d !important;
+  --qs-primary-default: #8575ff !important;
+  --qs-primary-dark: #d2ccff !important;
+  --qs-primary-medium: #b2a8ff !important;
+  --qs-primary-light: #1b0051 !important;
+  --qs-primary-inverse: #06080b !important;
+  --qs-success-default: #2bb534 !important;
+  --qs-success-dark: #aeffa8 !important;
+  --qs-success-light: #001708 !important;
+  --qs-error-default: #ff7a7a !important;
+  --qs-error-dark: #ffe0e0 !important;
+  --qs-warning-default: #ffe347 !important;
+  --qs-warning-dark: #fffbbd !important;
+  --qs-warning-light: #271a00 !important;
+  --qs-info-default: #42b4ff !important;
+  --qs-info-dark: #b8e7ff !important;
+  --qs-font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --safe-top: 0px !important;
+  --safe-bottom: 0px !important;
+  --safe-left: 0px !important;
+  --safe-right: 0px !important;
+  --qs-action-active: #1b0051 !important;
+  --qs-action-active-hover: #35009e !important;
+  --qs-action-disabled: #1b232d !important;
+  --qs-active-border: #8575ff !important;
+  --qs-application-navbar: #8575ff !important;
+  --qs-application-navbar-dark: #d2ccff !important;
+  --qs-application-navbar-foreground: #06080b !important;
+  --qs-application-navbar-light: #1b0051 !important;
+  --qs-automation-dark: #ffccf8 !important;
+  --qs-automation-default: #ff57e9 !important;
+  --qs-automation-light: #1a0015 !important;
+  --qs-automation-medium: #d600ba !important;
+  --qs-automation-soft: #660052 !important;
+  --qs-avatar-blue-bg: #000e23 !important;
+  --qs-avatar-blue-fg: #b8e7ff !important;
+  --qs-avatar-fuchsia-bg: #19001d !important;
+  --qs-avatar-fuchsia-fg: #f8c7ff !important;
+  --qs-avatar-green-bg: #001708 !important;
+  --qs-avatar-green-fg: #aeffa8 !important;
+  --qs-avatar-neutral-bg: #333843 !important;
+  --qs-avatar-neutral-fg: #f9f9fb !important;
+  --qs-avatar-orange-bg: #2b0a00 !important;
+  --qs-avatar-orange-fg: #ffc0ad !important;
+  --qs-avatar-pink-bg: #1a0015 !important;
+  --qs-avatar-pink-fg: #ffccf8 !important;
+  --qs-avatar-primary-bg: #1b0051 !important;
+  --qs-avatar-primary-fg: #d2ccff !important;
+  --qs-avatar-red-bg: #370000 !important;
+  --qs-avatar-red-fg: #ffe0e0 !important;
+  --qs-avatar-violet-bg: #180030 !important;
+  --qs-avatar-violet-fg: #e8d1ff !important;
+  --qs-avatar-yellow-bg: #271a00 !important;
+  --qs-avatar-yellow-fg: #fffbbd !important;
+  --qs-blue-100: #e2ebff !important;
+  --qs-blue-1000: #060d27 !important;
+  --qs-blue-200: #c2d5ff !important;
+  --qs-blue-300: #9fbdff !important;
+  --qs-blue-400: #7ea0fc !important;
+  --qs-blue-50: #fafbff !important;
+  --qs-blue-500: #517df6 !important;
+  --qs-blue-600: #2d5fe8 !important;
+  --qs-blue-700: #1d3cb9 !important;
+  --qs-blue-800: #162c85 !important;
+  --qs-blue-900: #102165 !important;
+  --qs-blue-950: #0b1746 !important;
+  --qs-brand: #06080b !important;
+  --qs-brand-foreground: #f9f9fb !important;
+  --qs-brand-navbar: #f9f9fb !important;
+  --qs-brand-navbar-dark: #fff !important;
+  --qs-brand-navbar-foreground: #06080b !important;
+  --qs-brand-navbar-light: #333843 !important;
+  --qs-coachmark: #42b4ff !important;
+  --qs-connection-dark: #ffc0ad !important;
+  --qs-connection-default: #ff6a3d !important;
+  --qs-connection-light: #2b0a00 !important;
+  --qs-connection-soft: #661800 !important;
+  --qs-content-inverse: #dedee3 !important;
+  --qs-content-inverse-active: #f9f9fb !important;
+  --qs-contrast-foreground: #f9f9fb !important;
+  --qs-control-selected-bg: #8575ff !important;
+  --qs-control-selected-hover-bg: #d2ccff !important;
+  --qs-darkpurple1-100: #eee1ef !important;
+  --qs-darkpurple1-1000: #130b14 !important;
+  --qs-darkpurple1-200: #dcc0dd !important;
+  --qs-darkpurple1-300: #c99ecc !important;
+  --qs-darkpurple1-400: #b57ab8 !important;
+  --qs-darkpurple1-50: #f8f2f8 !important;
+  --qs-darkpurple1-500: #97529b !important;
+  --qs-darkpurple1-600: #754078 !important;
+  --qs-darkpurple1-700: #542e57 !important;
+  --qs-darkpurple1-800: #472749 !important;
+  --qs-darkpurple1-900: #341c35 !important;
+  --qs-darkpurple1-950: #241325 !important;
+  --qs-darkpurple2-100: #f1e3fc !important;
+  --qs-darkpurple2-1000: #1b042f !important;
+  --qs-darkpurple2-200: #e7d0fb !important;
+  --qs-darkpurple2-300: #d6b0f8 !important;
+  --qs-darkpurple2-400: #be81f3 !important;
+  --qs-darkpurple2-50: #f8f1fe !important;
+  --qs-darkpurple2-500: #a652ef !important;
+  --qs-darkpurple2-600: #8e24eb !important;
+  --qs-darkpurple2-700: #7413c9 !important;
+  --qs-darkpurple2-800: #580e98 !important;
+  --qs-darkpurple2-900: #36095d !important;
+  --qs-darkpurple2-950: #260642 !important;
+  --qs-data-categorical-01: #6366f1 !important;
+  --qs-data-categorical-02: #f59e0b !important;
+  --qs-data-categorical-03: #06b6d4 !important;
+  --qs-data-categorical-04: #a78bfa !important;
+  --qs-data-categorical-05: #22c55e !important;
+  --qs-data-categorical-06: #0284c7 !important;
+  --qs-data-categorical-07: #e879f9 !important;
+  --qs-data-categorical-08: #a3e635 !important;
+  --qs-data-categorical-09: #60a5fa !important;
+  --qs-data-categorical-10: #f9a8d4 !important;
+  --qs-data-categorical-11: #f97316 !important;
+  --qs-data-categorical-12: #5eead4 !important;
+  --qs-data-categorical-other: #a3a3a3 !important;
+  --qs-data-divergent-negative: #fb923c !important;
+  --qs-data-divergent-positive: #818cf8 !important;
+  --qs-data-divergent-red-green-negative: #f87171 !important;
+  --qs-data-divergent-red-green-positive: #4ade80 !important;
+  --qs-data-missing: #404040 !important;
+  --qs-data-sentiment-neutral: #a3a3a3 !important;
+  --qs-data-sentiment-warning: #ffe347 !important;
+  --qs-data-sequential-duochromatic-high: #6366f1 !important;
+  --qs-data-sequential-duochromatic-low: #ddd6fe !important;
+  --qs-data-sequential-monochromatic-high: #818cf8 !important;
+  --qs-default-badge: #656871 !important;
+  --qs-default-badge-dot: #b4b4bb !important;
+  --qs-dimension: #8575ff !important;
+  --qs-dimension-experimental: #8575ff !important;
+  --qs-dimension-experimental-foreground: #8575ff !important;
+  --qs-dimension-foreground: #06080b !important;
+  --qs-disabled: #8c8c94 !important;
+  --qs-disabled-border: #333843 !important;
+  --qs-disabled-foreground: #656871 !important;
+  --qs-divider-light: #1b232d !important;
+  --qs-error-active-border: #ff7a7a !important;
+  --qs-error-border: #370000 !important;
+  --qs-error-foreground: #ff7a7a !important;
+  --qs-error-inverse: #06080b !important;
+  --qs-error-light: #370000 !important;
+  --qs-error-medium: #ff9e9e !important;
+  --qs-error-soft: #700000 !important;
+  --qs-focus-offset: 1px !important;
+  --qs-font-base-letter-spacing: .15px !important;
+  --qs-font-display: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-font-family: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-gradient-automation-light-stop: #1a0015 !important;
+  --qs-gradient-automation-medium-stop: #d600ba !important;
+  --qs-gradient-automation-stop: #ff57e9 !important;
+  --qs-gradient-connection-light-stop: #2b0a00 !important;
+  --qs-gradient-connection-stop: #ff6a3d !important;
+  --qs-gradient-insight-light-stop: #19001d !important;
+  --qs-gradient-insight-stop: #ec70ff !important;
+  --qs-gradient-visualization-light-stop: #180030 !important;
+  --qs-gradient-visualization-stop: #bf80ff !important;
+  --qs-green-100: #ccffd8 !important;
+  --qs-green-1000: #001409 !important;
+  --qs-green-200: #a9efba !important;
+  --qs-green-300: #84d39a !important;
+  --qs-green-400: #71c68c !important;
+  --qs-green-50: #f0fff3 !important;
+  --qs-green-500: #5bbe7a !important;
+  --qs-green-600: #3c955a !important;
+  --qs-green-700: #227340 !important;
+  --qs-green-800: #00441f !important;
+  --qs-green-900: #003317 !important;
+  --qs-green-950: #002410 !important;
+  --qs-grid-gap: 16px !important;
+  --qs-grid-gap-xl: 24px !important;
+  --qs-hero-banner-button-hover: color-mix(in srgb, #06080b, transparent 60%) !important;
+  --qs-hover-border: #dedee3 !important;
+  --qs-info-inverse: #06080b !important;
+  --qs-info-light: #000e23 !important;
+  --qs-info-medium: #75cfff !important;
+  --qs-info-soft: #002a66 !important;
+  --qs-insight-dark: #f8c7ff !important;
+  --qs-insight-default: #ec70ff !important;
+  --qs-insight-light: #19001d !important;
+  --qs-insight-soft: #590066 !important;
+  --qs-main-foreground: #f9f9fb !important;
+  --qs-main-secondary-foreground: #b4b4bb !important;
+  --qs-measure: #2bb534 !important;
+  --qs-measure-experimental: #ffe347 !important;
+  --qs-measure-experimental-foreground: #ffe347 !important;
+  --qs-measure-foreground: #06080b !important;
+  --qs-neutral-0: #fff !important;
+  --qs-neutral-100: #f5f3ef !important;
+  --qs-neutral-1000: #0b0a0a !important;
+  --qs-neutral-200: #ece9e4 !important;
+  --qs-neutral-300: #e2dfda !important;
+  --qs-neutral-400: #cdc9c1 !important;
+  --qs-neutral-50: #faf9f7 !important;
+  --qs-neutral-500: #adaaa3 !important;
+  --qs-neutral-600: #94918b !important;
+  --qs-neutral-700: #7d7a73 !important;
+  --qs-neutral-800: #5e5b56 !important;
+  --qs-neutral-900: #302f2c !important;
+  --qs-neutral-950: #151310 !important;
+  --qs-neutral-black: #fff !important;
+  --qs-neutral-dark: #dedee3 !important;
+  --qs-neutral-deep: #b4b4bb !important;
+  --qs-neutral-default: #333843 !important;
+  --qs-neutral-light: #1b232d !important;
+  --qs-neutral-lightest: #131920 !important;
+  --qs-neutral-medium: #8c8c94 !important;
+  --qs-neutral-strong: #f9f9fb !important;
+  --qs-neutral-white: #06080b !important;
+  --qs-overlay: color-mix(in srgb, #131920, transparent 50%) !important;
+  --qs-popover-border: #1b232d !important;
+  --qs-primary-inverse-foreground: #06080b !important;
+  --qs-primary-soft: #35009e !important;
+  --qs-progress-active: #8575ff !important;
+  --qs-red-100: #ffe4e1 !important;
+  --qs-red-1000: #240004 !important;
+  --qs-red-200: #ffc7c2 !important;
+  --qs-red-300: #ffa099 !important;
+  --qs-red-400: #eb6560 !important;
+  --qs-red-50: #fff6f5 !important;
+  --qs-red-500: #c33c38 !important;
+  --qs-red-600: #aa2b2b !important;
+  --qs-red-700: #8a0f0f !important;
+  --qs-red-800: #6e000d !important;
+  --qs-red-900: #57000a !important;
+  --qs-red-950: #3d0007 !important;
+  --qs-secondary: #333843 !important;
+  --qs-secondary-dark: #656871 !important;
+  --qs-secondary-light: #1b232d !important;
+  --qs-shadow: #00000029 !important;
+  --qs-shadow-lg: 0 4px 16px 4px #00000029, 0 2px 6px 1px #00000029 !important;
+  --qs-shadow-md: 0 0 2px 0 #00000029, 0 2px 8px 1px #00000029 !important;
+  --qs-shadow-pin-left: inset -4px 0 4px -4px #00000029 !important;
+  --qs-shadow-pin-right: inset 4px 0 4px -4px #00000029 !important;
+  --qs-shadow-sm: 0 0 2px 0 #00000029, 0 0 4px 0 #00000029 !important;
+  --qs-shadow-xl: 0 4px 8px 2px #00000029, 0 6px 20px 4px #00000029 !important;
+  --qs-spice: #ff9800 !important;
+  --qs-success-inverse: #06080b !important;
+  --qs-success-medium: #62ff57 !important;
+  --qs-success-soft: #00471e !important;
+  --qs-tag-default: #333843 !important;
+  --qs-tag-soft-border: #656871 !important;
+  --qs-toggle-tile-lg: calc(.25rem * 15) !important;
+  --qs-toggle-tile-md: calc(.25rem * 12) !important;
+  --qs-toggle-tile-sm: calc(.25rem * 8) !important;
+  --qs-transparent: transparent !important;
+  --qs-visualization-dark: #e8d1ff !important;
+  --qs-visualization-default: #bf80ff !important;
+  --qs-visualization-light: #180030 !important;
+  --qs-visualization-soft: #45008a !important;
+  --qs-warning-experimental: #ffe347 !important;
+  --qs-warning-experimental-light: #271a00 !important;
+  --qs-warning-experimental-light-foreground: #271a00 !important;
+  --qs-warning-inverse: #fffbbd !important;
+  --qs-warning-medium: #fef571 !important;
+  --qs-warning-soft: #855900 !important;
+  --qs-width-modal-lg: 1136px !important;
+  --qs-width-modal-md: 600px !important;
+  --qs-width-modal-sm: 384px !important;
+  --qs-yellow-100: #fff5cf !important;
+  --qs-yellow-1000: #1f1100 !important;
+  --qs-yellow-200: #ffe79e !important;
+  --qs-yellow-300: #fbd86f !important;
+  --qs-yellow-400: #facb3d !important;
+  --qs-yellow-50: #fffcf0 !important;
+  --qs-yellow-500: #e2ac36 !important;
+  --qs-yellow-600: #ca8d2b !important;
+  --qs-yellow-700: #9d672f !important;
+  --qs-yellow-800: #7a4c19 !important;
+  --qs-yellow-900: #522e00 !important;
+  --qs-yellow-950: #381f00 !important;
+  --qs-duration-reorder: .125s !important;
+  --qs-ease-reorder: ease-in-out !important;
+  --z-subtask-modal: 10000 !important;
+  --z-above-subtask-modal: 10001 !important;
+}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta-Lens — 能被追问的数字</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;family=Noto+Sans+SC:wght@400;500;700;900&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --page-bg:#FBFBFD; --page-ink:#111214; --page-accent:#0F766E; --page-accent-soft:rgba(15,118,110,.10);
+  --page-g1:#F1F2F4; --page-g2:#E3E5E8; --page-g3:#C4C7CC; --page-g4:#7B8088; --page-g5:#4A4F57;
+  --page-display:'Manrope','Noto Sans SC',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --page-body:'Noto Sans SC','Manrope',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --page-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--page-bg);color:var(--page-ink);font-family:var(--page-body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--page-mono)}
+.tag{display:inline-block;font-family:var(--page-mono);font-size:12px;color:var(--page-g4);border:1px solid var(--page-g2);border-radius:4px;padding:1px 8px;background:#fff}
+nav{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(251,251,253,.8);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--page-g2)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:52px;gap:16px}
+nav .brand{font-family:var(--page-display);font-weight:800;letter-spacing:-.02em}
+nav ul{display:flex;gap:24px;list-style:none;font-size:14px;color:var(--page-g5)}
+nav ul a{text-decoration:none}
+nav ul a:hover{color:var(--page-ink)}
+@media (max-width:760px){nav ul{display:none}}
+.eyebrow{font-family:var(--page-mono);font-size:13px;color:var(--page-g4);margin-bottom:16px}
+.h{font-family:var(--page-display);font-weight:800;font-size:clamp(32px,5vw,64px);line-height:1.05;letter-spacing:-.035em;max-width:14em}
+.p{margin-top:20px;max-width:34em;color:var(--page-g5)}
+.note{margin-top:14px;font-size:13px;color:var(--page-g4)}
+.sec{padding:140px 0 40px}
+.two{display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:start;margin-top:56px}
+.two.rev{grid-template-columns:7fr 5fr}
+.two>*{min-width:0}
+@media (max-width:900px){.two,.two.rev{grid-template-columns:1fr;gap:28px}}
+
+/* hero */
+#hero{height:220vh}
+#hero .stick{position:sticky;top:52px;height:calc(100vh - 52px);display:grid;grid-template-columns:6fr 6fr;gap:40px;align-items:center}
+#hero .stick>*{min-width:0}
+.hero-h{font-family:var(--page-display);font-weight:800;font-size:clamp(40px,6.6vw,92px);line-height:1;letter-spacing:-.045em}
+.hero-h .a{color:var(--page-accent)}
+.hero-p{margin-top:26px;max-width:30em;color:var(--page-g5)}
+.lake{position:relative;height:min(62vh,520px)}
+.plane{position:absolute;left:50%;top:50%;width:min(300px,62vw);height:min(300px,62vw);margin:calc(min(300px,62vw)/-2) 0 0 calc(min(300px,62vw)/-2);border-radius:14px;border:1px solid var(--page-g3);background:rgba(255,255,255,.86);transform-origin:center;will-change:transform;box-shadow:0 1px 0 var(--page-g2)}
+.plane.top{border-color:var(--page-accent);background:rgba(240,250,248,.92)}
+.plane::after{content:"";position:absolute;inset:18%;border:1px dashed var(--page-g3);border-radius:8px}
+.plane.top::after{border-color:rgba(15,118,110,.45)}
+.lbl{position:absolute;right:0;font-family:var(--page-mono);font-size:12px;color:var(--page-g4);text-align:right;line-height:1.4;will-change:transform}
+.lbl b{display:block;font-family:var(--page-display);font-size:15px;color:var(--page-ink);font-weight:700}
+.lbl.top b{color:var(--page-accent)}
+@media (max-width:900px){#hero{height:auto}#hero .stick{position:relative;top:0;height:auto;grid-template-columns:1fr;padding:110px 24px 40px}.lake{height:420px}}
+
+/* semantic */
+.code{background:#fff;border:1px solid var(--page-g2);border-radius:12px;padding:18px 20px;font-family:var(--page-mono);font-size:13px;line-height:1.7;white-space:pre;overflow-x:auto;color:var(--page-g5)}
+.code .k{color:var(--page-accent)}
+.seg{display:inline-flex;border:1px solid var(--page-g2);border-radius:999px;padding:3px;gap:3px;background:#fff;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;background:none;border:0;color:var(--page-g5);padding:7px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--page-ink);color:#fff}
+.seg button:focus-visible,.cite:focus-visible,.node:focus-visible,.btn:focus-visible{outline:2px solid var(--page-accent);outline-offset:2px}
+.sql{margin-top:16px;min-height:228px}
+.sql .ln{display:block;opacity:1}
+.sql .ln.hide{opacity:0}
+.sql .hl{background:var(--page-accent-soft);color:var(--page-accent)}
+.res{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+.res th{text-align:left;font-weight:500;color:var(--page-g4);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--page-g3)}
+.res td{padding:10px;border-bottom:1px solid var(--page-g2);font-family:var(--page-mono)}
+.res td.n{text-align:right}
+.res td.bad{color:var(--page-ink);background:var(--page-g1)}
+.res td.good{color:var(--page-accent)}
+.verdict{margin-top:14px;font-size:15px}
+
+/* lineage */
+.graphbox{overflow-x:auto;background:#fff;border:1px solid var(--page-g2);border-radius:12px;padding:10px}
+#lg{width:100%;min-width:720px;height:auto;display:block}
+#lg .edge{fill:none;stroke:var(--page-g2);stroke-width:1.5;transition:stroke .3s}
+#lg .edge.on{stroke:var(--page-accent);stroke-width:2}
+.node rect{fill:#fff;stroke:var(--page-g3);stroke-width:1;rx:6;transition:fill .3s,stroke .3s}
+.node text{font-family:var(--page-mono);font-size:11px;fill:var(--page-g5);pointer-events:none}
+.node{cursor:pointer;outline:none}
+.node.src rect{fill:var(--page-ink);stroke:var(--page-ink)}
+.node.src text{fill:#fff}
+.node.on rect{fill:var(--page-accent-soft);stroke:var(--page-accent)}
+.node.on text{fill:var(--page-accent)}
+.colhead{font-family:var(--page-mono);font-size:11px;fill:var(--page-g4)}
+.impact{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.impact div{border-top:1px solid var(--page-g3);padding-top:10px}
+.impact .v{font-family:var(--page-display);font-weight:800;font-size:clamp(36px,4.4vw,56px);letter-spacing:-.03em;line-height:1}
+.impact .l{font-size:13px;color:var(--page-g4)}
+.list{margin-top:16px;font-family:var(--page-mono);font-size:12px;color:var(--page-g5);min-height:3em}
+
+/* rca */
+.chart{background:#fff;border:1px solid var(--page-g2);border-radius:12px;padding:16px 18px}
+.chart h4{font-family:var(--page-display);font-size:18px;letter-spacing:-.01em;line-height:1.3}
+.chart svg{width:100%;height:auto;display:block;margin-top:10px}
+.chart .src{font-size:12px;color:var(--page-g4);margin-top:6px}
+.btn{font:inherit;font-size:15px;border:1px solid var(--page-ink);background:var(--page-ink);color:#fff;border-radius:999px;padding:9px 18px;cursor:pointer;margin-top:24px}
+.btn[aria-pressed=true]{background:#fff;color:var(--page-ink)}
+.bars{margin-top:18px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:120px 1fr 72px;gap:12px;align-items:center;font-size:14px}
+.bar .track{height:14px;background:var(--page-g1);border-radius:3px;position:relative;overflow:hidden}
+.bar .fill{position:absolute;top:0;bottom:0;left:50%;width:0;background:var(--page-g3);transition:width .45s ease-out,left .45s ease-out}
+.bar .fill.pos{background:var(--page-accent)}
+.bar .num{font-family:var(--page-mono);text-align:right;font-size:13px}
+.bar .zero{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--page-g4)}
+
+/* agent */
+.report{background:#fff;border:1px solid var(--page-g2);border-radius:12px;padding:22px 24px;font-size:17px;line-height:1.85}
+.report .who{font-family:var(--page-mono);font-size:12px;color:var(--page-g4);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cite{font-family:var(--page-mono);font-size:12px;color:var(--page-accent);background:var(--page-accent-soft);border:0;border-radius:4px;padding:1px 6px;margin:0 2px;cursor:pointer;vertical-align:1px}
+.stamp{font-family:var(--page-mono);font-size:12px;color:var(--page-g4)}
+.stamp.ok{color:var(--page-accent)}
+.ledger{margin-top:16px}
+.ledger .q{border:1px solid var(--page-g2);border-radius:10px;background:#fff;margin-bottom:10px;overflow:hidden;transition:border-color .2s}
+.ledger .q.on{border-color:var(--page-accent)}
+.ledger .qh{display:flex;justify-content:space-between;padding:8px 12px;font-family:var(--page-mono);font-size:12px;color:var(--page-g4);border-bottom:1px solid var(--page-g2);gap:8px}
+.ledger pre{font-family:var(--page-mono);font-size:12px;color:var(--page-g5);padding:8px 12px;white-space:pre-wrap;word-break:break-all}
+.ledger table{width:100%;border-collapse:collapse;font-family:var(--page-mono);font-size:12px}
+.ledger td{padding:6px 12px;border-top:1px solid var(--page-g1)}
+.ledger td.n{text-align:right}
+.ledger td.mark{background:var(--page-accent-soft);color:var(--page-accent)}
+
+/* bench */
+.tablebox{overflow-x:auto;margin-top:48px}
+.bt{width:100%;min-width:760px;border-collapse:collapse;font-size:15px}
+.bt th{text-align:left;font-weight:500;color:var(--page-g4);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--page-g3)}
+.bt td{padding:16px 12px;border-bottom:1px solid var(--page-g2);vertical-align:top}
+.bt td.r{text-align:right;font-family:var(--page-mono);cursor:help;white-space:nowrap}
+.bt .sub{display:block;font-size:12px;color:var(--page-g4)}
+.bt tr:hover td{background:#fff}
+.status{font-family:var(--page-mono);font-size:12px;color:var(--page-g4);white-space:nowrap}
+.status::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--page-g3);margin-right:8px;vertical-align:1px}
+.prov{position:fixed;z-index:60;pointer-events:none;background:var(--page-ink);color:#fff;font-family:var(--page-mono);font-size:12px;line-height:1.55;padding:10px 12px;border-radius:8px;max-width:300px;white-space:pre-line;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+.prov.show{opacity:1;transform:none}
+footer{padding:120px 0 60px;color:var(--page-g4);font-size:14px;border-top:1px solid var(--page-g2);margin-top:100px}
+footer .big{font-family:var(--page-display);font-weight:800;font-size:clamp(26px,3.6vw,44px);color:var(--page-ink);letter-spacing:-.03em;line-height:1.15;max-width:20em;margin-bottom:28px}
+footer ul{list-style:none;display:flex;gap:28px;flex-wrap:wrap}
+@media (prefers-reduced-motion:no-preference){
+  [data-reveal]{opacity:0;transform:translateY(12px);transition:opacity .5s ease-out,transform .5s ease-out}
+  [data-reveal].in{opacity:1;transform:none}
+  .sql .ln{transition:opacity .2s ease-out}
+}
+</style>
+</head>
+<body>
+<nav aria-label="页面导航"><div class="wrap"><span class="brand">Meta-Lens</span>
+<ul><li><a href="#semantic">语义层</a></li><li><a href="#lineage">血缘</a></li><li><a href="#rca">归因</a></li><li><a href="#agent">Agent</a></li><li><a href="#bench">评测</a></li></ul>
+<span class="tag">真实数据 · 可复现</span></div></nav>
+
+<section id="hero" aria-label="首屏">
+  <div class="wrap stick">
+    <div>
+      <h1 class="hero-h">一个数字<br>从哪来、怎么算、<br><span class="a">错了会影响谁</span>，<br>都能点开看。</h1>
+      <p class="hero-p">基于 2,536,810 条 Dota 2 玩家对局明细与 3,235,996 条 KuaiRand 曝光日志。所有指标只有一个定义，经语义层编译；每一列都知道上游和下游；分析 Agent 写下的每个数字都附着一次可以重跑的查询。</p>
+    </div>
+    <div class="lake" id="lake" role="img" aria-label="四层湖仓示意：ODS 原始层、DWD 明细层、DWS 汇总层、ADS 应用层自下而上叠放，随滚动逐层分开"></div>
+  </div>
+</section>
+
+<section id="semantic" class="sec" aria-label="语义层">
+  <div class="wrap">
+    <div data-reveal="">
+      <div class="eyebrow">01 / MetricQL 语义层</div>
+      <h2 class="h">先聚合、再连接，否则对局数会被放大 10 倍。</h2>
+      <p class="p">一场对局有 10 名玩家。把对局表和玩家对局表连起来再数对局，每场会被数 10 次。编译器让每个度量先在自己的模型里聚合到请求粒度，再按维度连接；比率指标的分子分母各自聚合后再相除。当前已编译并执行 929 条查询，35 项蜕变检查全部通过；与 dbt MetricFlow 的 T1 差分适配器已就绪，但在取得外部参照 SQL 前不声称 T1 结果。</p>
+    </div>
+    <div class="two">
+      <div>
+        <div class="code" aria-label="MetricQL 查询">{
+  <span class="k">"metrics"</span>: ["matches_count", "picks"],
+  <span class="k">"group_by"</span>: ["match__region"]
+}</div>
+        <p class="note">玩具数据：3 场对局（CN 2 场、SEA 1 场），每场 10 名玩家。<span class="tag">示意</span></p>
+      </div>
+      <div>
+        <div class="seg" role="group" aria-label="选择 SQL 写法">
+          <button type="button" data-m="naive" aria-pressed="true">直接连接后聚合</button>
+          <button type="button" data-m="mql" aria-pressed="false">MetricQL 编译</button>
+        </div>
+        <div class="code sql" id="sql" aria-live="polite"></div>
+        <table class="res" aria-label="查询结果">
+          <thead><tr><th>region</th><th style="text-align:right">matches_count</th><th style="text-align:right">picks</th></tr></thead>
+          <tbody id="res"></tbody>
+        </table>
+        <p class="verdict" id="verdict"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="lineage" class="sec" aria-label="列级血缘">
+  <div class="wrap">
+    <div data-reveal="">
+      <div class="eyebrow">02 / 列级血缘与影响分析</div>
+      <h2 class="h">改一个字段之前，先知道会波及谁。</h2>
+      <p class="p">血缘由 SQL 解析得到，再用执行级扰动做真值核对：把某一列的值扰动后重跑查询，结果变了的输出列就依赖它。点击任意一列，看影响如何沿着数仓分层扩散。</p>
+    </div>
+    <div class="two rev">
+      <div class="graphbox"><svg id="lg" viewBox="0 0 760 380" role="group" aria-label="列级血缘图，可点击节点"></svg></div>
+      <div>
+        <p class="note" style="margin-top:0">结构示意。真实执行级扰动结果见下方评测区与 run card。<span class="tag">结构示意</span></p>
+        <div class="impact">
+          <div><div class="v" id="iCols">0</div><div class="l">下游列</div></div>
+          <div><div class="v" id="iMet">0</div><div class="l">指标</div></div>
+          <div><div class="v" id="iDash">0</div><div class="l">看板 / 问答模板</div></div>
+        </div>
+        <div class="list" id="iList">点击左侧任意节点。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rca" class="sec" aria-label="归因"><div class="wrap">
+<div data-reveal=""><div class="eyebrow">03 / 异动归因</div><h2 class="h">CTR 变化，是入口结构变了，还是入口内效率变了？</h2>
+<p class="p">把真实 KuaiRand 曝光日志按时间窗切成前后两期，再按 Tab 做精确 mix / rate / interaction 分解。每个数字都来自服务层明细，恒等式由代码断言校验。</p></div>
+<div class="two"><div class="chart"><h4>整体 CTR 从 38.09% 变为 37.56%（-0.54pp）</h4>
+<svg id="kpi" viewBox="0 0 420 200" aria-label="视频域每日 CTR 趋势"><line x1='36' x2='396' y1='160.0' y2='160.0' style='stroke:var(--page-g2)'/><polyline fill='none' style='stroke:var(--page-accent)' stroke-width='2.5' points='36.0,126.7 48.0,108.6 60.0,115.8 72.0,156.5 84.0,135.3 96.0,142.6 108.0,126.3 120.0,63.5 132.0,40.0 144.0,52.1 156.0,108.4 168.0,101.1 180.0,105.8 192.0,120.9 204.0,106.1 216.0,90.1 228.0,140.2 240.0,113.1 252.0,114.7 264.0,112.5 276.0,126.7 288.0,126.4 300.0,90.5 312.0,120.1 324.0,125.7 336.0,133.7 348.0,120.3 360.0,160.0 372.0,154.0 384.0,127.9 396.0,123.5'/><line x1='216.0' x2='216.0' y1='28' y2='170' style='stroke:var(--page-g3);stroke-dasharray:4 4'/><text x='36' y='190' font-family='IBM Plex Mono' font-size='11' style='fill:var(--page-g4)'>2022-04-08</text><text x='300' y='190' font-family='IBM Plex Mono' font-size='11' style='fill:var(--page-g4)'>2022-05-08</text></svg>
+<p class="src">真实数据：1,463,122 次曝光 vs 1,772,874 次曝光；分界日 2022-04-23。<span class="tag">真实数据</span></p></div>
+<div><div class="bars" id="bars" aria-live="polite"><div class="bar"><span>Tab 4</span><span class="track"><span class="zero"></span><span class="fill " style="width:45.00%;left:5.00%"></span></span><span class="num">-0.22pp</span></div><div class="bar"><span>Tab 2</span><span class="track"><span class="zero"></span><span class="fill " style="width:36.09%;left:13.91%"></span></span><span class="num">-0.18pp</span></div><div class="bar"><span>Tab 0</span><span class="track"><span class="zero"></span><span class="fill " style="width:28.64%;left:21.36%"></span></span><span class="num">-0.14pp</span></div><div class="bar"><span>Tab 6</span><span class="track"><span class="zero"></span><span class="fill pos" style="width:4.15%;left:50.00%"></span></span><span class="num">+0.02pp</span></div><div class="bar"><span>Tab 7</span><span class="track"><span class="zero"></span><span class="fill " style="width:0.96%;left:49.04%"></span></span><span class="num">-0.00pp</span></div><div class="bar"><span>Tab 1</span><span class="track"><span class="zero"></span><span class="fill pos" style="width:0.94%;left:50.00%"></span></span><span class="num">+0.00pp</span></div></div><p class="note" id="rcaNote">每行是该 Tab 对总 CTR 变化的净贡献；mix + rate + interaction 严格等于总体变化。来源：analysis/rca/ratio_decompose.py。</p></div></div></div></section>
+
+<section id="agent" class="sec" aria-label="数据分析 Agent"><div class="wrap">
+<div data-reveal=""><div class="eyebrow">04 / 数据分析 Agent</div><h2 class="h">报告里的每个数字，都能追到一次查询。</h2>
+<p class="p">治理模式只允许通过 MetricQL 取数。报告生成后，校验器重新比对查询结果；没有引用或数值不一致会被打回。下面是当前服务层上实际生成并校验的报告。</p></div>
+<div class="two"><div class="report"><div class="who"><span>Data Agent · 真实服务层报告</span><span class="stamp ok">校验通过</span></div>
+<p>统计窗口内视频域整体 CTR 为 37.80% <span class="cite">[q:071c8f5b87:0:ctr]</span>；Tab 10 <span class="cite">[q:9aaaaf7149:0:video_impression__tab]</span> 的 CTR 最高，为 100.00% <span class="cite">[q:9aaaaf7149:0:ctr]</span>。随机曝光组共 11,986 <span class="cite">[q:b244fa3eb5:1:impressions]</span> 次，可作为后续无偏实验分析的入口。</p></div>
+<div class="ledger"><div class="q"><div class="qh"><span>071c8f5b87</span><span>1 行 · 42.6ms</span></div><pre>SELECT
+  CAST(video_impression.video_impression__clicks AS DOUBLE) / NULLIF(CAST(video_impression.video_impression__impressions AS DOUBLE), 0) AS ctr
+FROM (
+  SELECT
+    SUM(CASE WHEN is_click THEN 1 ELSE 0 END) AS video_impression__clicks,
+    COUNT(1) AS video_impression__impressions
+  FROM lake.dwd.video_impression AS t
+  WHERE
+    t.dt &gt;= &#x27;2022-04-08&#x27; AND t.dt &lt;= &#x27;2022-05-08&#x27;
+) AS video_impression</pre><table><tr><td class='n'>0.37798656117003854</td></tr></table></div><div class="q"><div class="qh"><span>9aaaaf7149</span><span>8 行 · 23.1ms</span></div><pre>SELECT
+  video_impression.video_impression__tab AS video_impression__tab,
+  CAST(video_impression.video_impression__clicks AS DOUBLE) / NULLIF(CAST(video_impression.video_impression__impressions AS DOUBLE), 0) AS ctr
+FROM (
+  SELECT
+    t.tab AS video_impression__tab,
+    SUM(CASE WHEN is_click THEN 1 ELSE 0 END) AS video_impression__clicks,
+    COUNT(1) AS video_impression__impressions
+  FROM lake.dwd.video_impression AS t
+  WHERE
+    t.dt &gt;= &#x27;2022-04-08&#x27; AND t.dt &lt;= &#x27;2022-05-08&#x27;
+  GROUP BY
+    t.tab
+) AS video_impression
+ORDER BY
+  ctr DESC
+LIMIT 8</pre><table><tr><td class='n'>10</td><td class='n'>1.0</td></tr><tr><td class='n'>9</td><td class='n'>0.9966216216216216</td></tr><tr><td class='n'>4</td><td class='n'>0.5452519915627367</td></tr><tr><td class='n'>1</td><td class='n'>0.4423099321114593</td></tr><tr><td class='n'>7</td><td class='n'>0.4363312555654497</td></tr><tr><td class='n'>2</td><td class='n'>0.42180722891566264</td></tr><tr><td class='n'>13</td><td class='n'>0.36</td></tr><tr><td class='n'>5</td><td class='n'>0.23775415896487986</td></tr></table></div><div class="q"><div class="qh"><span>b244fa3eb5</span><span>2 行 · 17.5ms</span></div><pre>SELECT
+  video_impression.video_impression__is_rand AS video_impression__is_rand,
+  video_impression.video_impression__impressions AS impressions
+FROM (
+  SELECT
+    t.is_rand AS video_impression__is_rand,
+    COUNT(1) AS video_impression__impressions
+  FROM lake.dwd.video_impression AS t
+  WHERE
+    t.dt &gt;= &#x27;2022-04-08&#x27; AND t.dt &lt;= &#x27;2022-05-08&#x27;
+  GROUP BY
+    t.is_rand
+) AS video_impression
+ORDER BY
+  video_impression__is_rand ASC</pre><table><tr><td class='n'>False</td><td class='n'>3224010</td></tr><tr><td class='n'>True</td><td class='n'>11986</td></tr></table></div></div></div></div></section>
+
+<section id="bench" class="sec" aria-label="评测">
+  <div class="wrap">
+    <div data-reveal="">
+      <div class="eyebrow">05 / 评测</div>
+      <h2 class="h">用别人的考卷，和开源实现逐条对比。</h2>
+      <p class="p">湖仓用 TPC-DS 与 Nexmark；语义层与 dbt MetricFlow 做差分测试；血缘用扰动真值；Agent 上 DABstep、Spider 2.0、BIRD。所有性能数字先过结果校验。</p>
+    </div>
+    <div class="tablebox">
+      <table class="bt">
+        <thead><tr><th>模块</th><th>公开评测 · 指标</th><th>对照</th><th style="text-align:right">结果</th><th>状态</th></tr></thead>
+        <tbody id="bt"></tbody>
+      </table>
+    </div>
+    <p class="note">结果列只展示已经运行并落盘的评测；未运行项明确标注，不用示意数字填充。</p>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <p class="big">先证明数字是对的，再证明它跑得快。</p>
+  <ul><li><a href="#hero">回到顶部</a></li><li>GitHub 仓库（待发布）</li><li>技术报告（待发布）</li><li>DABstep 排行榜提交（待发布）</li></ul>
+</div></footer>
+<div class="prov" id="prov" role="tooltip"></div>
+
+<script>
+(function(){
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+
+/* hero lake */
+const L=[["ADS", "看板与专题结果", "72 张指标卡"], ["DWS", "hero_daily · video_daily · user_daily", "三路径对账差值 0"], ["DWD", "dota_player_match · video_impression", "5,772,806 行"], ["ODS", "OpenDota raw · KuaiRand raw", "游戏 2012-05-28—2026-12-13"]];
+const lake=$('#lake');
+lake.innerHTML = L.map((l,i)=>'<div class="plane'+(i===0?' top':'')+'" data-i="'+i+'"></div>').join('') + L.map((l,i)=>'<div class="lbl'+(i===0?' top':'')+'" data-i="'+i+'"><b>'+l[0]+'</b>'+l[1]+'<br>'+l[2]+'</div>').join('');
+const planes=[...lake.querySelectorAll('.plane')], lbls=[...lake.querySelectorAll('.lbl')], hero=$('#hero');
+function layLake(p){
+  const gap = 16 + 70*p, mid = (L.length-1)/2, h = lake.clientHeight;
+  planes.forEach((el,i)=>{ const off=(i-mid)*gap; el.style.transform='translateY('+off+'px) rotateX(60deg) rotateZ(-42deg)'; el.style.zIndex=10-i; });
+  lbls.forEach((el,i)=>{ const off=(i-mid)*gap; el.style.top=(h/2+off-20)+'px'; el.style.opacity = p>0.15||i===0?1:0.35+p*4; });
+}
+function onHero(){
+  if (getComputedStyle(hero.querySelector('.stick')).position!=='sticky'){ layLake(1); return; }
+  const r=hero.getBoundingClientRect(); layLake(Math.min(1,Math.max(0,-r.top/(r.height-innerHeight))));
+}
+if (reduce) layLake(1); else { addEventListener('scroll',onHero,{passive:true}); addEventListener('resize',onHero); onHero(); }
+
+/* semantic layer toy computation */
+const matches=[{id:1,region:'CN'},{id:2,region:'CN'},{id:3,region:'SEA'}];
+const pm=[]; matches.forEach(m=>{ for(let s=0;s<10;s++) pm.push({match_id:m.id, hero:s%3, win:s<5}); });
+function naive(){ const j=[]; matches.forEach(m=>pm.filter(p=>p.match_id===m.id).forEach(p=>j.push({region:m.region}))); const g={};
+  j.forEach(r=>{ g[r.region]=g[r.region]||{m:0,p:0}; g[r.region].m++; g[r.region].p++; }); return g; }
+function mql(){ const g={}; matches.forEach(m=>{ g[m.region]=g[m.region]||{m:0,p:0}; g[m.region].m++; });
+  pm.forEach(p=>{ const r=matches.find(m=>m.id===p.match_id).region; g[r].p++; }); return g; }
+const SQL={naive:[
+ 'SELECT m.region,','       COUNT(*)   AS matches_count,   -- 每场被数 10 次','       COUNT(*)   AS picks','FROM matches m','JOIN player_match p ON p.match_id = m.match_id','GROUP BY m.region'],
+ mql:['WITH m AS (               -- 在 match 模型内先聚合','  SELECT region, COUNT(*) AS matches_count','  FROM matches GROUP BY region),','p AS (                    -- 在 player_match 模型内先聚合','  SELECT m.region, COUNT(*) AS picks','  FROM player_match p JOIN matches m USING (match_id)  -- 多对一','  GROUP BY m.region)','SELECT COALESCE(m.region, p.region) AS region,','       m.matches_count, p.picks','FROM m FULL OUTER JOIN p ON m.region = p.region']};
+const sqlEl=$('#sql'), resEl=$('#res'), verdict=$('#verdict'); let typing=0;
+function renderSQL(mode){
+  const id=++typing; const lines=SQL[mode];
+  sqlEl.innerHTML=lines.map(l=>'<span class="ln'+(reduce?'':' hide')+'">'+l.replace(/(--.*)$/,'<span class="hl">$1</span>').replace(/^(\s*)(WITH|SELECT|FROM|JOIN|GROUP BY|FULL OUTER JOIN)/,'$1<span class="k">$2</span>')+'</span>').join('\n');
+  if(!reduce){ [...sqlEl.querySelectorAll('.ln')].forEach((el,i)=>setTimeout(()=>{ if(id===typing) el.classList.remove('hide'); }, 60*i)); }
+  const g = mode==='naive'?naive():mql(), right=mql();
+  resEl.innerHTML=Object.keys(g).sort().map(k=>'<tr><td>'+k+'</td><td class="n '+(g[k].m!==right[k].m?'bad':'good')+'">'+g[k].m+'</td><td class="n">'+g[k].p+'</td></tr>').join('');
+  verdict.textContent = mode==='naive' ? 'matches_count 被放大成 20 和 10：一对多连接后每场对局重复计数。' : 'matches_count 为 2 和 1，picks 为 20 和 10：两个度量各自在自己的粒度上聚合。';
+}
+document.querySelectorAll('#semantic .seg button').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#semantic .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); renderSQL(b.dataset.m); }));
+renderSQL('naive');
+
+/* lineage graph */
+const cols=[[10,'ODS'],[175,'DWD'],[345,'DWS'],[510,'指标'],[625,'消费方']];
+const tw=t=>16+[...t].reduce((a,ch)=>a+(ch.charCodeAt(0)>255?11.5:6.8),0);
+const NODES={
+ 'ods.payload':[0,'match_raw.payload'],
+ 'dwd.win':[1,'player_match.win'],'dwd.hero':[1,'player_match.hero_id'],'dwd.rank':[1,'player_match.rank_tier'],'dwd.region':[1,'match.region'],
+ 'dws.wins':[2,'hero_daily.wins'],'dws.picks':[2,'hero_daily.picks'],'dws.matches':[2,'player_daily.matches'],
+ 'm.wr':[3,'win_rate'],'m.picks':[3,'picks'],'m.dau':[3,'dau'],
+ 'd.balance':[4,'看板·英雄平衡'],'d.ops':[4,'看板·运营总览'],'q.t1':[4,'问答·胜率趋势'],'q.t2':[4,'问答·分段对比']};
+const EDGES=[['ods.payload','dwd.win'],['ods.payload','dwd.hero'],['ods.payload','dwd.rank'],['ods.payload','dwd.region'],
+ ['dwd.win','dws.wins'],['dwd.hero','dws.wins'],['dwd.hero','dws.picks'],['dwd.rank','dws.wins'],['dwd.rank','dws.picks'],['dwd.region','dws.matches'],
+ ['dws.wins','m.wr'],['dws.picks','m.wr'],['dws.picks','m.picks'],['dws.matches','m.dau'],
+ ['m.wr','d.balance'],['m.picks','d.balance'],['m.dau','d.ops'],['m.wr','q.t1'],['m.wr','q.t2'],['m.picks','q.t2']];
+const byCol={}; Object.entries(NODES).forEach(([k,v])=>{ (byCol[v[0]]=byCol[v[0]]||[]).push(k); });
+const pos={}; Object.entries(byCol).forEach(([c,ks])=>{ ks.forEach((k,i)=>{ pos[k]=[cols[c][0], 70+i*(280/Math.max(1,ks.length-1||1))+ (ks.length===1?140:0)]; }); });
+const svg=$('#lg'); const NW=128, NH=24;
+let s=cols.map(c=>'<text class="colhead" x="'+(c[0]+4)+'" y="30">'+c[1]+'</text>').join('');
+s+=EDGES.map(([a,b],i)=>{ const [x1,y1]=pos[a],[x2,y2]=pos[b]; const sx=x1+tw(NODES[a][1]), mx=(sx+x2)/2;
+  return '<path class="edge" data-e="'+i+'" d="M'+sx+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'"/>'; }).join('');
+s+=Object.entries(NODES).map(([k,v])=>{ const [x,y]=pos[k]; const w=tw(v[1]); return '<g class="node" tabindex="0" role="button" aria-label="'+v[1]+'" data-k="'+k+'"><rect x="'+x+'" y="'+(y-NH/2)+'" width="'+w+'" height="'+NH+'"/><text x="'+(x+8)+'" y="'+(y+4)+'">'+v[1]+'</text></g>'; }).join('');
+svg.innerHTML=s;
+const down={}; EDGES.forEach(([a,b],i)=>{ (down[a]=down[a]||[]).push([b,i]); });
+let lgRun=0;
+function impact(src){
+  const run=++lgRun; svg.querySelectorAll('.node').forEach(n=>n.classList.remove('on','src')); svg.querySelectorAll('.edge').forEach(e=>e.classList.remove('on'));
+  svg.querySelector('[data-k="'+src+'"]').classList.add('src');
+  const seen=new Set([src]); let frontier=[src], level=0; const levels=[];
+  while(frontier.length){ const next=[]; const eds=[]; frontier.forEach(n=>(down[n]||[]).forEach(([b,i])=>{ eds.push(i); if(!seen.has(b)){ seen.add(b); next.push(b);} })); if(eds.length) levels.push([next,eds]); frontier=next; level++; }
+  levels.forEach(([ns,eds],li)=>setTimeout(()=>{ if(run!==lgRun) return; eds.forEach(i=>svg.querySelector('[data-e="'+i+'"]').classList.add('on')); ns.forEach(n=>svg.querySelector('[data-k="'+n+'"]').classList.add('on')); }, reduce?0:li*140));
+  const all=[...seen].filter(x=>x!==src);
+  const c=all.filter(x=>NODES[x][0]<=2).length, m=all.filter(x=>NODES[x][0]===3), d=all.filter(x=>NODES[x][0]===4);
+  $('#iCols').textContent=c; $('#iMet').textContent=m.length; $('#iDash').textContent=d.length;
+  $('#iList').textContent = all.length ? '受影响：'+all.map(x=>NODES[x][1]).join('、') : '没有下游依赖。';
+}
+svg.querySelectorAll('.node').forEach(n=>{ n.addEventListener('click',()=>impact(n.dataset.k)); n.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); impact(n.dataset.k);} }); });
+
+/* bench */
+const BT=[{"module": "批处理湖仓", "eval": "TPC-DS SF100 · 99 条查询", "baseline": "Spark 默认配置 · ClickHouse", "result": "—", "status": "待实验", "tier": "T1"}, {"module": "流处理", "eval": "Nexmark · 吞吐 / p99 / 故障恢复", "baseline": "Kafka / Iceberg sink", "result": "—", "status": "待实验", "tier": "T1"}, {"module": "语义层", "eval": "MetricFlow 差分 + 蜕变测试", "baseline": "dbt MetricFlow", "result": "35/35 蜕变通过", "status": "T3 已运行 · T1 待对照", "tier": "T1/T3"}, {"module": "列级血缘", "eval": "执行级扰动真值 · F1", "baseline": "sqllineage · OpenLineage", "result": "0.350", "status": "T2 方法验证已运行", "tier": "T2"}, {"module": "数据质量", "eval": "Raha / Baran · 单元格 F1", "baseline": "论文方法", "result": "5/5 注入阻断", "status": "T3 已运行 · T2 待数据", "tier": "T2/T3"}, {"module": "异常检测", "eval": "TSB-AD · VUS-PR", "baseline": "公开排行榜", "result": "—", "status": "适配器就绪", "tier": "T2"}, {"module": "根因定位", "eval": "Squeeze / PSqueeze · F1", "baseline": "Adtributor · HotSpot", "result": "—", "status": "适配器就绪", "tier": "T2"}, {"module": "因果推断", "eval": "mpdta 复现 · ACIC 2016", "baseline": "R did 包", "result": "—", "status": "适配器就绪", "tier": "T2"}, {"module": "Data Agent", "eval": "DABstep · Spider 2.0 · BIRD", "baseline": "排行榜同模型方法", "result": "—", "status": "需 API / 数据资产", "tier": "T1"}, {"module": "NL→SQL 训练", "eval": "BIRD dev EX（SFT + GRPO）", "baseline": "同尺寸开源模型", "result": "—", "status": "需 GPU", "tier": "T1"}];
+$('#bt').innerHTML=BT.map((r,i)=>'<tr><td>'+r.module+'</td><td>'+r.eval+'<span class="sub">'+r.tier+'</span></td><td style="color:var(--page-g5)">'+r.baseline+'</td><td class="r" tabindex="0" data-i="'+i+'">'+r.result+'</td><td><span class="status">'+r.status+'</span></td></tr>').join('');
+const prov=$('#prov');
+document.querySelectorAll('.bt td.r').forEach(td=>{ const r=BT[+td.dataset.i];
+  const show=()=>{ prov.textContent='评测：'+r.eval+'\n对照：'+r.baseline+'\n状态：'+r.status+'\n分级：'+r.tier+'\n完整证据：runs/ 与 bench/registry.yaml'; const b=td.getBoundingClientRect(); prov.style.left=Math.max(12,Math.min(innerWidth-312,b.right-300))+'px'; prov.style.top=(b.bottom+8)+'px'; prov.classList.add('show'); };
+  const hide=()=>prov.classList.remove('show'); td.addEventListener('mouseenter',show); td.addEventListener('focus',show); td.addEventListener('mouseleave',hide); td.addEventListener('blur',hide); });
+addEventListener('scroll',()=>prov.classList.remove('show'),{passive:true});
+
+/* reveal, applied last */
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.25});
+document.querySelectorAll('[data-reveal]').forEach(el=>io.observe(el));
+})();
+</script>
+
+
+</body></html>

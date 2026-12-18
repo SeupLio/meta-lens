@@ -1,0 +1,13 @@
+{
+  "ods_to_dwd_rows": {
+    "upstream": 3235996,
+    "downstream": 3235996,
+    "ok": true
+  },
+  "dwd_users_matched": {
+    "upstream": 0,
+    "downstream": 0,
+    "ok": true
+  },
+  "_all_ok": true
+}

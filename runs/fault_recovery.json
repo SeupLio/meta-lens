@@ -1,0 +1,200 @@
+{
+  "generated_at": "2026-12-17T08:44:22.365578+00:00",
+  "job_id": "b25fb60f86aa83cbbd80aa3c6e39f36c",
+  "taskmanager_pids": [
+    2329217
+  ],
+  "taskmanager_ids_before": [
+    "localhost:36355-863cf5"
+  ],
+  "taskmanager_ids_after": [
+    "localhost:46037-570da6"
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-17T08:42:24.855098+00:00",
+      "event": "job_located",
+      "jid": "b25fb60f86aa83cbbd80aa3c6e39f36c",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-17T08:42:54.515380+00:00",
+      "event": "before_fault",
+      "job_state": "RUNNING",
+      "checkpoints_completed": 8,
+      "checkpoints_failed": 0,
+      "checkpoints_restored": 0,
+      "kafka_events": 50001,
+      "closed_windows": 1000,
+      "paimon_rows": 1000,
+      "mismatch_count": 0,
+      "consistency_ok": true,
+      "taskmanager_ids": [
+        "localhost:36355-863cf5"
+      ],
+      "checkpoints": {
+        "restored": 0,
+        "total": 11,
+        "in_progress": 0,
+        "completed": 11,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-12-17T08:42:55.682987+00:00",
+      "event": "taskmanager_found",
+      "pids": [
+        2329217
+      ],
+      "ids": [
+        "localhost:36355-863cf5"
+      ]
+    },
+    {
+      "at": "2026-12-17T08:42:55.685418+00:00",
+      "event": "taskmanager_killed",
+      "pid": 2329217
+    },
+    {
+      "at": "2026-12-17T08:42:55.695269+00:00",
+      "event": "job_state_observed",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-17T08:43:08.070567+00:00",
+      "event": "after_kill_poll",
+      "states": [
+        "RUNNING"
+      ],
+      "checkpoints": {
+        "restored": 0,
+        "total": 12,
+        "in_progress": 0,
+        "completed": 11,
+        "failed": 1
+      },
+      "registered_taskmanagers": [
+        "localhost:36355-863cf5"
+      ]
+    },
+    {
+      "at": "2026-12-17T08:43:23.185268+00:00",
+      "event": "taskmanager_registered",
+      "new_ids": [
+        "localhost:46037-570da6"
+      ],
+      "all_ids": [
+        "localhost:46037-570da6"
+      ]
+    },
+    {
+      "at": "2026-12-17T08:43:23.206673+00:00",
+      "event": "job_running_again",
+      "recovered": true,
+      "job_state": "RUNNING",
+      "checkpoints": {
+        "restored": 7,
+        "total": 12,
+        "in_progress": 0,
+        "completed": 11,
+        "failed": 1
+      }
+    },
+    {
+      "at": "2026-12-17T08:43:35.214422+00:00",
+      "event": "checkpoints_after_recovery",
+      "first": {
+        "restored": 7,
+        "total": 12,
+        "in_progress": 0,
+        "completed": 11,
+        "failed": 1
+      },
+      "later": {
+        "restored": 7,
+        "total": 13,
+        "in_progress": 0,
+        "completed": 12,
+        "failed": 1
+      }
+    },
+    {
+      "at": "2026-12-17T08:43:41.819453+00:00",
+      "event": "wave2_produced",
+      "events": 10001,
+      "start": "2026-12-17T01:00:00Z",
+      "minutes": 5
+    },
+    {
+      "at": "2026-12-17T08:44:22.365519+00:00",
+      "event": "after_recovery",
+      "job_state": "RUNNING",
+      "checkpoints_completed": 14,
+      "checkpoints_failed": 1,
+      "checkpoints_restored": 7,
+      "kafka_events": 60002,
+      "closed_windows": 1200,
+      "paimon_rows": 1200,
+      "mismatch_count": 0,
+      "consistency_ok": true
+    }
+  ],
+  "before": {
+    "job_state": "RUNNING",
+    "checkpoints_completed": 8,
+    "checkpoints_failed": 0,
+    "checkpoints_restored": 0,
+    "kafka_events": 50001,
+    "closed_windows": 1000,
+    "paimon_rows": 1000,
+    "mismatch_count": 0,
+    "consistency_ok": true
+  },
+  "after": {
+    "job_state": "RUNNING",
+    "checkpoints_completed": 14,
+    "checkpoints_failed": 1,
+    "checkpoints_restored": 7,
+    "kafka_events": 60002,
+    "closed_windows": 1200,
+    "paimon_rows": 1200,
+    "mismatch_count": 0,
+    "consistency_ok": true
+  },
+  "recovery": {
+    "taskmanager_killed": true,
+    "job_states_observed_while_down": [
+      "RUNNING"
+    ],
+    "checkpoints_while_down": {
+      "restored": 0,
+      "total": 12,
+      "in_progress": 0,
+      "completed": 11,
+      "failed": 1
+    },
+    "new_taskmanager_registered": true,
+    "restored_from_checkpoint": true,
+    "checkpoints_before": {
+      "restored": 0,
+      "total": 11,
+      "in_progress": 0,
+      "completed": 11,
+      "failed": 0
+    },
+    "checkpoints_after": {
+      "restored": 7,
+      "total": 13,
+      "in_progress": 0,
+      "completed": 12,
+      "failed": 1
+    }
+  },
+  "wave2": {
+    "events": 10001,
+    "start": "2026-12-17T01:00:00Z",
+    "minutes": 5,
+    "videos": 40
+  },
+  "ok": true
+}

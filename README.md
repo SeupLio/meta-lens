@@ -1,0 +1,259 @@
+# Meta-Lens
+
+Meta-Lens 是一个可复现的**湖仓 + 指标语义层**工程：从真实业务数据（Dota 2 公开对局、KuaiRand 视频曝光日志）出发，覆盖批处理分层建模、数据质量契约、三路径对账、Spark Join 性能实验、Kafka → Flink → Paimon 流式湖仓、MetricQL 语义编译、列级血缘、因果分析与一个可运行的交互演示平台。
+
+项目强调**证据优先**：每个结论都对应 `runs/` 或 `outputs/evidence/` 下的落盘 JSON/日志与可复现命令；没有跑过的评测在 `bench/registry.yaml` 里明确标为 `planned` / `adapter_ready` / `requires_api`，不会写进结论。
+
+```text
+OpenDota Explorer / heroStats        KuaiRand parquet
+                |                            |
+                v                            v
+        ODS 原始明细                  ODS 原始明细
+                |                            |
+                +------------+---------------+
+                             v
+                 DWD 明细 + 维表 + 隔离区
+                             |
+              +--------------+--------------+
+              |                             |
+       DWS 游戏宽表                  DWS 视频宽表
+       hero/player/region              video/user/tag
+              |                             |
+              +------------+---------------+
+                           v
+              Parquet 导出（14 张表）
+                           |
+                           v
+          DuckDB serving.duckdb（只读服务层）
+              |              |               |
+       MetricQL 编译器   一致性对账      指标卡 / 展示站
+              |
+       SQL 执行 + query_id 账本
+              |
+       白名单工具 -> 报告 -> 数字引用校验
+
+流式旁路：Kafka（KRaft）-> Flink SQL 1 分钟窗口 -> Paimon 主键表
+          确定性回放 -> 批处理侧重算 -> 逐窗口对账 / 故障恢复验证
+
+旁路：sqlglot 列级血缘 -> 影响分析
+      DuckDB 执行级扰动 -> 血缘真值 / run card
+      数据契约 -> 坏数据阻断
+```
+
+## 已实测结果
+
+数据时间：2026-12-13 至 2026-12-18。下表均为服务器实测值，证据路径相对仓库根目录。
+
+| 项目 | 实测结果 | 证据 |
+|---|---:|---|
+| Dota 2 玩家对局 | 2,536,810 行 / 253,681 场 | `outputs/Meta-Lens-showcase-data.json` |
+| KuaiRand 视频曝光 | 3,235,996 行（2022-04-08 至 2022-05-08） | 同上 |
+| 服务层导出 | 14 张 Parquet 表 + DuckDB 只读服务层 | `jobs/spark/export_serving.py`、`serve/duckdb/build.py` |
+| 三路径对账 | 5 项指标差值均为 0 | `outputs/evidence/reports/consistency_*.json` |
+| 质量契约坏数据注入 | 5/5 阻断（行数骤降、主键重复、空值激增、越界、分布漂移） | `outputs/evidence/reports/quality_injection.json` |
+| 指标卡 | 72 张（game 38 / video 34），不完整卡 0 | `metric_platform/build.py` |
+| 语义蜕变检查 / 编译执行 | 35 项通过；929 条编译执行 | `outputs/Meta-Lens-showcase-data.json` |
+| 血缘执行级扰动 | 5 个案例；合并 P=0.467、R=0.280、F1=0.350 | `runs/lineage_perturbation/latest.json`（历史快照见展示数据） |
+| MetricFlow 真实 SQL 差分 | 107/107 一致，0 错误（固定双域样本） | `runs/metricflow_diff/latest.json` |
+| Spark Join 性能实验 | 5 策略 × 3 轮；广播小表中位 13.63 s（默认 14.98 s，-9.0%）；AQE -6.3%；五策略输出行数与校验和一致 | `runs/skew_experiment/latest.json`、`raw/` |
+| 流式湖仓对账 | Kafka → Flink → Paimon：60,002 条事件、1,200 个 1 分钟窗口、1,200 行，0 不一致 | `runs/lakehouse_ecosystem.json` |
+| 流式故障恢复 | `kill -9` TaskManager 后新实例注册，从 checkpoint 恢复（restored=7），恢复后 10,001 条新事件仍对账 0 不一致 | `runs/fault_recovery.json` |
+| TPC-H SF1 公开基准 | DuckDB 2.0.1 内存执行：lineitem 6,001,215 行，22/22 查询与参考答案一致，总耗时 6.41 s（中位 222 ms） | `runs/tpch_duckdb.json` |
+| 自动化测试 | 144 passed；P0 变异敏感性 6/6 | `runs/pytest-final.txt`、`runs/p0_mutation.json` |
+| 交互演示平台 | 真实执行 MetricQL、质量契约、对账、性能实验、流式湖仓与受控工作流 | `serve/platform/`、`outputs/platform-*.png` |
+
+> 三路径指 DWD 明细聚合、DWS 宽表、服务层预聚合表；不是 Spark/Flink/StarRocks 三套引擎对账。  
+> 展示站快照与证据日志归档在 `outputs/`；原始 8 GB 数据与生产服务层留在原服务器，不随仓库分发。仓库内的 `data/sample/lake.duckdb` 是可离线运行的归档样本，用于测试与平台演示。
+
+## 快速开始
+
+要求 Python 3.11+。以下命令不需要 GPU、Docker、root 或外部数据。
+
+```bash
+python -m venv .venv
+source .venv/bin/activate            # Windows Git Bash: source .venv/Scripts/activate
+python -m pip install -e ".[dev]"
+
+python -m pytest                     # 144 passed（node 可用时额外校验页面 JS 语法）
+python -m quality.demo_injection     # 5 类坏数据均应 blocked
+```
+
+### 运行交互演示平台
+
+```bash
+python -m serve.platform.app --port 8765
+# 浏览器打开 http://127.0.0.1:8765
+```
+
+平台只用 Python 标准库启动 HTTP 服务，前端单文件自包含、不加载外部脚本/字体/图片；后端直接调用 `MetricCompiler`、`SemanticSession`、`quality.contracts` 与受控工作流，不是前端另写一套逻辑。页面提供总览、语义查询、质量契约、三路对账、性能实验室（含流式湖仓面板）、受控工作流与证据边界页。
+
+无需服务层即可查看编译计划和 fixture 查询：
+
+```bash
+ml explain '{"metrics":["picks","match_count"],"group_by":["player_match__dt"]}'
+ml query '{"metrics":["picks"]}' --domain game --engine fixture --show-sql
+ml query '{"metrics":["ctr"]}' --domain video --engine fixture --show-sql
+python -m metric_platform.build     # 生成指标卡与静态指标站
+```
+
+### 复现 MetricFlow 真实差分
+
+额外安装 `.[eval]`（MetricFlow 0.214.0），不需要 GPU 或生产数据：
+
+```bash
+python -m pip install -e ".[eval]"
+python scripts/build_metricflow_sample.py
+python scripts/build_metricflow_queries.py
+python scripts/metricflow_adapter.py --self-test
+python -m bench.semantic_differential \
+  --db data/sample/lake.duckdb \
+  --queries bench/metricflow_queries.jsonl \
+  --mf-python --out runs/metricflow_diff
+```
+
+差分只覆盖双方支持的 simple/ratio/derived 指标；参照 SQL 由 MetricFlow Python Engine 的 `explain()` 生成。样本用于验证语义正确性，不代表生产规模性能或 dbt 全链路验收。
+
+### 运行 TPC-H SF1 基准
+
+```bash
+python -m bench.tpch_duckdb --sf 1 --out runs/tpch_duckdb.json
+```
+
+由 DuckDB 内置 `tpch` 扩展现场生成 SF1 数据并运行 22 条查询，结果与 `tpch_answers(1.0)` 参考答案逐单元格比对；需要能下载 DuckDB 扩展的网络。
+
+## 流式湖仓：Kafka → Flink → Paimon
+
+单机部署链路：Kafka 3.9.1（KRaft，单分区主题 `meta_lens_events`）→ Flink 1.20.6 SQL（UTC 1 分钟滚动窗口）→ Paimon 0.9.0 主键表 `meta_lens.dws_video_stream_minute`（按 `dt` 分区，主键 `(dt, window_start, video_id)`）。
+
+```bash
+# 1. 启动 Kafka + Flink standalone，并提交流式作业（幂等）
+source infra/env.sh
+bash stream/start_lakehouse.sh
+
+# 2. 确定性回放 50,001 条事件（40 个视频 × 25 个窗口 + 1 条水位哨兵）
+python stream/replay_events.py --events 50000 --videos 40 --minutes 25 \
+  --seed 42 --out data/stream/events.jsonl --produce
+
+# 3. 流批对账：以 Kafka 事件为唯一事实来源，在批处理侧重算并与 Paimon 逐行比对
+python scripts/verify_lakehouse.py --out runs/lakehouse_ecosystem.json
+
+# 4. 故障恢复实验：kill -9 TaskManager，重启后验证 checkpoint 恢复与第二批事件对账
+python scripts/fault_recovery.py --out runs/fault_recovery.json
+```
+
+当前实测（`runs/lakehouse_ecosystem.json`）：
+
+- 60,002 条事件（两批回放），40 个视频、30 个 1 分钟窗口，1,200 个已关闭窗口全部落盘为 1,200 行；
+- 批处理侧按 `(window_start, video_id)` 重算的结果与 Paimon parquet 逐行一致，**0 条不一致、0 个待关闭窗口**；曝光 42,423 / 点击 11,583 / 长播 5,994 两侧总量完全相同；
+- Paimon 结果不依赖 Paimon 查询引擎读取：校验脚本用 DuckDB 直读 parquet，按 `_SEQUENCE_NUMBER` 取同键最新版本并过滤删除/更新前镜像，复现主键表语义；
+- 故障恢复：`kill -9` TaskManager 后产生 1 次失败 checkpoint，重启后新 TaskManager 注册、作业自动从 checkpoint 恢复（`restored=7`），恢复后第二批 10,001 条事件仍正常聚合且对账 0 不一致；
+- 作业配置 `restart-strategy=fixed-delay, attempts=100, delay=2s`，checkpoint 间隔 10s。
+
+工程细节与踩坑记录（Flink `parent-first` classloader、Paimon 主键漏窗口导致覆盖、多分区 watermark 取最小值导致尾窗口不关闭、写入中 parquet 读取重试、`restart-strategy.attempts` 过低等）见 [docs/technical_report.md](docs/technical_report.md) 第 5.6 节。
+
+## 服务器复现命令（批处理链路）
+
+适用于产出实测结果的 Linux 环境：JDK 17、Spark 3.5.10、Iceberg runtime 1.7.1、Python 3.12。先准备数据与本地 Spark 发行版，并检查 `infra/env.sh` 中 `ML_TOOLS`、`ML_TMP` 等绝对路径；其他环境需改为自己的路径。Airflow/StarRocks 未部署。
+
+```bash
+source infra/env.sh
+bash scripts/setup_env.sh          # 首次安装；需先准备 SPARK_HOME 指向的本地发行版
+
+# 1. 游戏数据：先放好英雄快照，再通过公开 Explorer 接口采集
+.venv/bin/python -m ingest.opendota.cli heroes
+.venv/bin/python -m ingest.opendota.cli explorer --dataset player_matches --pages 40 --rate 20
+.venv/bin/python -m jobs.spark.dwd_dota
+.venv/bin/python -m jobs.spark.dws_dota
+
+# 2. 视频数据：将 KuaiRand 文件放到 data/raw/kuairand/27k_events_train_0000.parquet
+#    全量用 1.0；小样本用 0.01（种子 42）
+.venv/bin/python -m jobs.spark.ods_video --sample-fraction 1.0 --seed 42
+.venv/bin/python -m jobs.spark.dwd_video
+.venv/bin/python -m jobs.spark.dws_video
+
+# 3. 导出 14 张表，建立 DuckDB 服务层与预聚合表
+.venv/bin/python -m jobs.spark.export_serving
+.venv/bin/python -m serve.duckdb.build --add-mv
+
+# 4. 对账、指标卡、T3 评测
+.venv/bin/python -m semantic.consistency --domain game
+.venv/bin/python -m semantic.consistency --domain video
+.venv/bin/python -m metric_platform.build
+.venv/bin/python -m bench.semantic_differential --queries-per-domain 500
+.venv/bin/python -m bench.lineage_perturbation
+
+# 5. Spark Join 性能实验（五策略各 3 轮；先校验输出行数与校验和）
+for r in 1 2 3; do for m in default aqe salt broadcast split; do
+  .venv/bin/python -m jobs.spark.skew_experiment --mode $m --out experiments/D1/$m-r$r.json
+done; done
+.venv/bin/python scripts/summarize_skew_experiment.py
+
+# 6. 重建展示站（会重新生成并校验受控工作流报告）
+.venv/bin/python -m serve.site.build
+```
+
+说明：
+
+- `bench.semantic_differential` 在没有 MetricFlow 参照时只运行 T3 蜕变检查，并在 notes 中明确“不是 T1 差分结果”。`--mf-python` 使用真实 MetricFlow Engine；也支持真实参照清单或命令适配器，见 `bench/metricflow_reference.py`。
+- TPC-DS、Nexmark 等命令只提供 runner，不代表已有数据、环境或结果。`bench.tpcds` 要求恰好 99 个查询文件；`bench.nexmark` 要求官方 jar 与完整发行目录。执行前先读 [bench/registry.yaml](bench/registry.yaml)。
+- `ops/video_pipeline.sh` 写死了原服务器路径；其他环境应先核对再执行。
+- 提供 `Makefile` 与 `bash ops/run_acceptance.sh`，可复现测试、质量注入、对账、指标卡、T3 评测和展示站。
+- 重跑 `semantic.consistency --self-test` 会创建篡改视图，应在可写服务层副本上运行。
+
+## 设计要点
+
+- **先聚合后连接、比率后算**：语义模型在编译期检查粒度与 fan-out，过滤/时间条件不可达时拒绝编译，而不是生成一个结果偏大的 SQL。
+- **质量契约阻断下游**：行数下限、唯一性、空值率、值域、均值漂移五类契约不仅告警，坏数据必须返回 `BLOCK_DOWNSTREAM`。
+- **证据可核对**：每次实验先校验输出行数与校验和，再比较耗时；`runs/code_manifest.json` 记录源码 SHA-256 与树哈希；`scripts/p0_mutation_check.py` 重新注入历史缺陷验证测试能抓住。
+- **流批同一口径**：流式窗口固定 UTC，批处理侧用同一窗口定义从 Kafka 事件重算，逐行比对；不拿“看起来差不多”的聚合值当一致。
+- **受控分析工作流**：白名单工具 + MetricQL 取数 + 报告数字引用校验，定位为确定性受控工作流，不冒充自主 LLM Agent。
+
+## 当前能力边界
+
+| 状态 | 内容 |
+|---|---|
+| 已实测 | Spark 批处理 ODS→DWD→DWS、Parquet 导出、DuckDB 服务层、5 项三路径对账、72 张指标卡、35 项蜕变、929 条编译执行、5 个血缘扰动案例、5/5 契约阻断、MetricFlow 固定样本 107/107 一致、Spark 五策略 Join 三轮实验、Kafka → Flink → Paimon 流式对账与故障恢复、TPC-H SF1 22/22、交互演示平台 |
+| `adapter_ready` | Raha/Baran、TSB-AD、Squeeze/PSqueeze、mpdta/R did、ACIC 2016、BIRD 执行评分 |
+| `runnable` | 血缘扰动、OpenDota 对账 runner；OpenDota 当前无 run card，不能声称本次对账通过 |
+| `planned` | TPC-DS SF100、Nexmark |
+| `requires_api` / `requires_assets` / `requires_gpu` | DABstep、Spider 2.0、BIRD 开放评测、SFT+GRPO；均未跑 |
+
+没有 root/Docker，因此 StarRocks 由 DuckDB + Parquet 只读服务层替代；StarRocks、Airflow、Marquez、Superset、Tableau Public、Steam、MovieLens、GPU 训练均未部署或未接入。流式生态是单机 6 万事件验证，不是生产吞吐或 Exactly-once 形式化证明；TPC-H 是 SF1 单机内存基准，不是 SF100/集群成绩。Agent 公开榜单成绩和 SFT+GRPO 提升均未产生。
+
+## 目录导航
+
+| 路径 | 用途 |
+|---|---|
+| [docs/technical_report.md](docs/technical_report.md) | 工程决策、关键实现、实验设计与局限（含流式生态踩坑记录） |
+| [docs/acceptance_report.md](docs/acceptance_report.md) | G-M0..G-M9 阶段门状态、证据与缺口 |
+| [docs/data_sources.md](docs/data_sources.md) | 数据来源、实测规模与许可边界 |
+| [infra/VERSIONS.md](infra/VERSIONS.md) | 实测版本、兼容性依据与未部署组件 |
+| [bench/registry.yaml](bench/registry.yaml) | 评测状态与协议的权威登记 |
+| [semantic/models](semantic/models) | game / video 语义模型 |
+| [semantic/compiler.py](semantic/compiler.py) | MetricQL→SQL 编译器 |
+| [jobs/spark](jobs/spark) | Spark 批处理作业 |
+| [stream](stream) | Kafka → Flink → Paimon SQL、启动脚本与确定性事件回放器 |
+| [scripts/verify_lakehouse.py](scripts/verify_lakehouse.py) | 流批对账证据采集 |
+| [scripts/fault_recovery.py](scripts/fault_recovery.py) | TaskManager 故障恢复实验 |
+| [bench/tpch_duckdb.py](bench/tpch_duckdb.py) | TPC-H SF1 公开基准（DuckDB） |
+| [serve/duckdb/build.py](serve/duckdb/build.py) | DuckDB 服务层 |
+| [serve/platform/app.py](serve/platform/app.py) | 标准库交互演示平台 HTTP 服务 |
+| [serve/platform/core.py](serve/platform/core.py) | 平台真实库调用（查询/契约/对账/性能/流式/工作流） |
+| [serve/platform/page.py](serve/platform/page.py) | 自包含前端页面 |
+| [runs/skew_experiment/latest.json](runs/skew_experiment/latest.json) | Spark 五策略 Join 三轮实验汇总 |
+| [runs/lakehouse_ecosystem.json](runs/lakehouse_ecosystem.json) | 流式湖仓与流批对账证据 |
+| [runs/fault_recovery.json](runs/fault_recovery.json) | TaskManager 故障恢复证据 |
+| [runs/tpch_duckdb.json](runs/tpch_duckdb.json) | TPC-H SF1 基准结果 |
+| [lineage](lineage) | 列级血缘抽取与影响分析 |
+| [quality](quality) | 数据契约与坏数据演示 |
+| [analysis](analysis) | 异常、RCA、比率分解、DID |
+| [agent](agent) | 治理工具白名单与报告校验 |
+| [tests](tests) / [semantic/tests](semantic/tests) | 自动化测试 |
+| [scripts/metricflow_adapter.py](scripts/metricflow_adapter.py) | 真实 MetricFlow Python Engine 参照 SQL 适配器 |
+| [runs/code_manifest.json](runs/code_manifest.json) | 源码文件 SHA-256 与树哈希 |
+
+复现时先保留 `runs/**/latest.json`、带时间戳 run card、`reports/*.json`、`data/serving/manifest.json`、测试终端输出和代码版本信息；没有落盘证据的数字不应进入结论。
+
+## 许可
+
+代码以 MIT 许可发布（见 [LICENSE](LICENSE)）。数据来源（OpenDota 公开接口、KuaiRand 曝光日志）的使用边界见 [docs/data_sources.md](docs/data_sources.md)。

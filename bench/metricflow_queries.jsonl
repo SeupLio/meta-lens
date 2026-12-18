@@ -1,0 +1,107 @@
+{"query_id": "game:0", "parameters": {"metrics": ["picks"], "limit": 1000}}
+{"query_id": "game:1", "parameters": {"metrics": ["picks"], "group_by": ["hero__primary_attr"], "limit": 1000}}
+{"query_id": "game:2", "parameters": {"metrics": ["picks"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:3", "parameters": {"metrics": ["picks"], "group_by": ["hero__primary_attr"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:4", "parameters": {"metrics": ["picks"], "group_by": ["hero__primary_attr"], "where": [{"dim": "hero__primary_attr", "op": "not_null"}], "limit": 1000}}
+{"query_id": "game:5", "parameters": {"metrics": ["wins"], "limit": 1000}}
+{"query_id": "game:6", "parameters": {"metrics": ["wins"], "group_by": ["player_match__lane_role"], "limit": 1000}}
+{"query_id": "game:7", "parameters": {"metrics": ["wins"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:8", "parameters": {"metrics": ["wins"], "group_by": ["player_match__lane_role"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:9", "parameters": {"metrics": ["wins"], "group_by": ["player_match__lane_role"], "where": [{"dim": "player_match__lane_role", "op": "not_null"}], "limit": 1000}}
+{"query_id": "game:10", "parameters": {"metrics": ["matches"], "limit": 1000}}
+{"query_id": "game:11", "parameters": {"metrics": ["matches"], "group_by": ["match__game_mode"], "limit": 1000}}
+{"query_id": "game:12", "parameters": {"metrics": ["matches"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:13", "parameters": {"metrics": ["matches"], "group_by": ["match__game_mode"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:14", "parameters": {"metrics": ["matches"], "group_by": ["match__game_mode"], "where": [{"dim": "match__game_mode", "op": "not_null"}], "limit": 1000}}
+{"query_id": "game:15", "parameters": {"metrics": ["active_players"], "limit": 1000}}
+{"query_id": "game:16", "parameters": {"metrics": ["active_players"], "group_by": ["player_match__region"], "limit": 1000}}
+{"query_id": "game:17", "parameters": {"metrics": ["active_players"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:18", "parameters": {"metrics": ["active_players"], "group_by": ["player_match__region"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:19", "parameters": {"metrics": ["active_players"], "group_by": ["player_match__region"], "where": [{"dim": "player_match__region", "op": "not_null"}], "limit": 1000}}
+{"query_id": "game:20", "parameters": {"metrics": ["avg_gpm"], "limit": 1000}}
+{"query_id": "game:21", "parameters": {"metrics": ["avg_gpm"], "group_by": ["hero__primary_attr"], "limit": 1000}}
+{"query_id": "game:22", "parameters": {"metrics": ["avg_gpm"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:23", "parameters": {"metrics": ["avg_gpm"], "group_by": ["hero__primary_attr"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:24", "parameters": {"metrics": ["avg_gpm"], "group_by": ["hero__primary_attr"], "where": [{"dim": "hero__primary_attr", "op": "not_null"}], "limit": 1000}}
+{"query_id": "game:25", "parameters": {"metrics": ["match_count"], "limit": 1000}}
+{"query_id": "game:26", "parameters": {"metrics": ["match_count"], "group_by": ["match__lobby_type"], "limit": 1000}}
+{"query_id": "game:27", "parameters": {"metrics": ["match_count"], "time": {"dimension": "match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:28", "parameters": {"metrics": ["match_count"], "group_by": ["match__lobby_type"], "time": {"dimension": "match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:29", "parameters": {"metrics": ["match_count"], "group_by": ["match__lobby_type"], "where": [{"dim": "match__lobby_type", "op": "not_null"}], "limit": 1000}}
+{"query_id": "game:30", "parameters": {"metrics": ["win_rate"], "limit": 1000}}
+{"query_id": "game:31", "parameters": {"metrics": ["win_rate"], "group_by": ["hero__primary_attr"], "limit": 1000}}
+{"query_id": "game:32", "parameters": {"metrics": ["win_rate"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:33", "parameters": {"metrics": ["win_rate"], "group_by": ["hero__primary_attr"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:34", "parameters": {"metrics": ["win_rate"], "group_by": ["hero__primary_attr"], "where": [{"dim": "hero__primary_attr", "op": "not_null"}], "limit": 1000}}
+{"query_id": "game:35", "parameters": {"metrics": ["kda"], "limit": 1000}}
+{"query_id": "game:36", "parameters": {"metrics": ["kda"], "group_by": ["player_match__lane_role"], "limit": 1000}}
+{"query_id": "game:37", "parameters": {"metrics": ["kda"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:38", "parameters": {"metrics": ["kda"], "group_by": ["player_match__lane_role"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:39", "parameters": {"metrics": ["kda"], "group_by": ["player_match__lane_role"], "where": [{"dim": "player_match__lane_role", "op": "not_null"}], "limit": 1000}}
+{"query_id": "game:40", "parameters": {"metrics": ["kills_per_match"], "limit": 1000}}
+{"query_id": "game:41", "parameters": {"metrics": ["kills_per_match"], "group_by": ["player_match__region"], "limit": 1000}}
+{"query_id": "game:42", "parameters": {"metrics": ["kills_per_match"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:43", "parameters": {"metrics": ["kills_per_match"], "group_by": ["player_match__region"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:44", "parameters": {"metrics": ["kills_per_match"], "group_by": ["player_match__region"], "where": [{"dim": "player_match__region", "op": "not_null"}], "limit": 1000}}
+{"query_id": "game:45", "parameters": {"metrics": ["damage_per_min"], "limit": 1000}}
+{"query_id": "game:46", "parameters": {"metrics": ["damage_per_min"], "group_by": ["hero__primary_attr"], "limit": 1000}}
+{"query_id": "game:47", "parameters": {"metrics": ["damage_per_min"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:48", "parameters": {"metrics": ["damage_per_min"], "group_by": ["hero__primary_attr"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:49", "parameters": {"metrics": ["damage_per_min"], "group_by": ["hero__primary_attr"], "where": [{"dim": "hero__primary_attr", "op": "not_null"}], "limit": 1000}}
+{"query_id": "game:50", "parameters": {"metrics": ["total_play_hours"], "limit": 1000}}
+{"query_id": "game:51", "parameters": {"metrics": ["total_play_hours"], "group_by": ["player_match__region"], "limit": 1000}}
+{"query_id": "game:52", "parameters": {"metrics": ["total_play_hours"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:53", "parameters": {"metrics": ["total_play_hours"], "group_by": ["player_match__region"], "time": {"dimension": "player_match__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "game:54", "parameters": {"metrics": ["total_play_hours"], "group_by": ["player_match__region"], "where": [{"dim": "player_match__region", "op": "not_null"}], "limit": 1000}}
+{"query_id": "video:0", "parameters": {"metrics": ["impressions"], "limit": 1000}}
+{"query_id": "video:1", "parameters": {"metrics": ["impressions"], "group_by": ["video__duration_bucket"], "limit": 1000}}
+{"query_id": "video:2", "parameters": {"metrics": ["impressions"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:3", "parameters": {"metrics": ["impressions"], "group_by": ["video__duration_bucket"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:4", "parameters": {"metrics": ["impressions"], "group_by": ["video__duration_bucket"], "where": [{"dim": "video__duration_bucket", "op": "not_null"}], "limit": 1000}}
+{"query_id": "video:5", "parameters": {"metrics": ["clicks"], "limit": 1000}}
+{"query_id": "video:6", "parameters": {"metrics": ["clicks"], "group_by": ["video_impression__tab"], "limit": 1000}}
+{"query_id": "video:7", "parameters": {"metrics": ["clicks"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:8", "parameters": {"metrics": ["clicks"], "group_by": ["video_impression__tab"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:9", "parameters": {"metrics": ["clicks"], "group_by": ["video_impression__tab"], "where": [{"dim": "video_impression__tab", "op": "not_null"}], "limit": 1000}}
+{"query_id": "video:10", "parameters": {"metrics": ["active_users"], "limit": 1000}}
+{"query_id": "video:11", "parameters": {"metrics": ["active_users"], "group_by": ["user__active_degree"], "limit": 1000}}
+{"query_id": "video:12", "parameters": {"metrics": ["active_users"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:13", "parameters": {"metrics": ["active_users"], "group_by": ["user__active_degree"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:14", "parameters": {"metrics": ["active_users"], "group_by": ["user__active_degree"], "where": [{"dim": "user__active_degree", "op": "not_null"}], "limit": 1000}}
+{"query_id": "video:15", "parameters": {"metrics": ["avg_watch_ratio"], "limit": 1000}}
+{"query_id": "video:16", "parameters": {"metrics": ["avg_watch_ratio"], "group_by": ["video__duration_bucket"], "limit": 1000}}
+{"query_id": "video:17", "parameters": {"metrics": ["avg_watch_ratio"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:18", "parameters": {"metrics": ["avg_watch_ratio"], "group_by": ["video__duration_bucket"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:19", "parameters": {"metrics": ["avg_watch_ratio"], "group_by": ["video__duration_bucket"], "where": [{"dim": "video__duration_bucket", "op": "not_null"}], "limit": 1000}}
+{"query_id": "video:20", "parameters": {"metrics": ["rand_impressions"], "limit": 1000}}
+{"query_id": "video:21", "parameters": {"metrics": ["rand_impressions"], "group_by": ["video_impression__is_rand"], "limit": 1000}}
+{"query_id": "video:22", "parameters": {"metrics": ["rand_impressions"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:23", "parameters": {"metrics": ["rand_impressions"], "group_by": ["video_impression__is_rand"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:24", "parameters": {"metrics": ["rand_impressions"], "group_by": ["video_impression__is_rand"], "where": [{"dim": "video_impression__is_rand", "op": "not_null"}], "limit": 1000}}
+{"query_id": "video:25", "parameters": {"metrics": ["impressions_dws"], "limit": 1000}}
+{"query_id": "video:26", "parameters": {"metrics": ["impressions_dws"], "time": {"dimension": "video_daily__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:27", "parameters": {"metrics": ["ctr"], "limit": 1000}}
+{"query_id": "video:28", "parameters": {"metrics": ["ctr"], "group_by": ["video__duration_bucket"], "limit": 1000}}
+{"query_id": "video:29", "parameters": {"metrics": ["ctr"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:30", "parameters": {"metrics": ["ctr"], "group_by": ["video__duration_bucket"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:31", "parameters": {"metrics": ["ctr"], "group_by": ["video__duration_bucket"], "where": [{"dim": "video__duration_bucket", "op": "not_null"}], "limit": 1000}}
+{"query_id": "video:32", "parameters": {"metrics": ["long_view_rate"], "limit": 1000}}
+{"query_id": "video:33", "parameters": {"metrics": ["long_view_rate"], "group_by": ["video_impression__user_active_degree"], "limit": 1000}}
+{"query_id": "video:34", "parameters": {"metrics": ["long_view_rate"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:35", "parameters": {"metrics": ["long_view_rate"], "group_by": ["video_impression__user_active_degree"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:36", "parameters": {"metrics": ["long_view_rate"], "group_by": ["video_impression__user_active_degree"], "where": [{"dim": "video_impression__user_active_degree", "op": "not_null"}], "limit": 1000}}
+{"query_id": "video:37", "parameters": {"metrics": ["like_rate"], "limit": 1000}}
+{"query_id": "video:38", "parameters": {"metrics": ["like_rate"], "group_by": ["video__tag_name"], "limit": 1000}}
+{"query_id": "video:39", "parameters": {"metrics": ["like_rate"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:40", "parameters": {"metrics": ["like_rate"], "group_by": ["video__tag_name"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:41", "parameters": {"metrics": ["like_rate"], "group_by": ["video__tag_name"], "where": [{"dim": "video__tag_name", "op": "not_null"}], "limit": 1000}}
+{"query_id": "video:42", "parameters": {"metrics": ["impressions_per_user"], "limit": 1000}}
+{"query_id": "video:43", "parameters": {"metrics": ["impressions_per_user"], "group_by": ["user__active_degree"], "limit": 1000}}
+{"query_id": "video:44", "parameters": {"metrics": ["impressions_per_user"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:45", "parameters": {"metrics": ["impressions_per_user"], "group_by": ["user__active_degree"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:46", "parameters": {"metrics": ["impressions_per_user"], "group_by": ["user__active_degree"], "where": [{"dim": "user__active_degree", "op": "not_null"}], "limit": 1000}}
+{"query_id": "video:47", "parameters": {"metrics": ["total_watch_hours"], "limit": 1000}}
+{"query_id": "video:48", "parameters": {"metrics": ["total_watch_hours"], "group_by": ["video__duration_bucket"], "limit": 1000}}
+{"query_id": "video:49", "parameters": {"metrics": ["total_watch_hours"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:50", "parameters": {"metrics": ["total_watch_hours"], "group_by": ["video__duration_bucket"], "time": {"dimension": "video_impression__dt", "grain": "day", "start": "2020-01-01", "end": "2030-12-31"}, "limit": 1000}}
+{"query_id": "video:51", "parameters": {"metrics": ["total_watch_hours"], "group_by": ["video__duration_bucket"], "where": [{"dim": "video__duration_bucket", "op": "not_null"}], "limit": 1000}}

@@ -1,0 +1,106 @@
+{
+  "mode": "aqe",
+  "elapsed_s": 13.61,
+  "output_groups": 128,
+  "output_rows": 2536810,
+  "checksum_avg_gpm": 57324.146,
+  "hot_keys": [
+    1029972951,
+    130433320,
+    399588134
+  ],
+  "n_salt": null,
+  "stage_id": 0,
+  "stage_name": "collect at /mnt/data_disk_2/lipeishuo/meta-lens/jobs/spark/skew_experiment.py:142",
+  "shuffle_read_bytes": 0,
+  "shuffle_write_bytes": 16006408,
+  "tasks": 20,
+  "max_task_ms": 1666.0,
+  "median_task_ms": 1648.5,
+  "skew_ratio": 1.01,
+  "p95_task_ms": 1663.0,
+  "join_stage_id": 0,
+  "stages": [
+    {
+      "stage_id": 0,
+      "stage_name": "collect at /mnt/data_disk_2/lipeishuo/meta-lens/jobs/spark/skew_experiment.py:142",
+      "shuffle_read_bytes": 0,
+      "shuffle_write_bytes": 16006408,
+      "tasks": 20,
+      "max_task_ms": 1666.0,
+      "median_task_ms": 1648.5,
+      "skew_ratio": 1.01,
+      "p95_task_ms": 1663.0
+    },
+    {
+      "stage_id": 7,
+      "stage_name": "collect at /mnt/data_disk_2/lipeishuo/meta-lens/jobs/spark/skew_experiment.py:157",
+      "shuffle_read_bytes": 56094285,
+      "shuffle_write_bytes": 218782,
+      "tasks": 20,
+      "max_task_ms": 1474.0,
+      "median_task_ms": 1387.5,
+      "skew_ratio": 1.06,
+      "p95_task_ms": 1469.0
+    },
+    {
+      "stage_id": 2,
+      "stage_name": "collect at /mnt/data_disk_2/lipeishuo/meta-lens/jobs/spark/skew_experiment.py:142",
+      "shuffle_read_bytes": 16006408,
+      "shuffle_write_bytes": 0,
+      "tasks": 14,
+      "max_task_ms": 604.0,
+      "median_task_ms": 598.0,
+      "skew_ratio": 1.01,
+      "p95_task_ms": 603.0
+    },
+    {
+      "stage_id": 3,
+      "stage_name": "collect at /mnt/data_disk_2/lipeishuo/meta-lens/jobs/spark/skew_experiment.py:157",
+      "shuffle_read_bytes": 0,
+      "shuffle_write_bytes": 34717080,
+      "tasks": 20,
+      "max_task_ms": 282.0,
+      "median_task_ms": 269.0,
+      "skew_ratio": 1.05,
+      "p95_task_ms": 280.0
+    },
+    {
+      "stage_id": 4,
+      "stage_name": "collect at /mnt/data_disk_2/lipeishuo/meta-lens/jobs/spark/skew_experiment.py:157",
+      "shuffle_read_bytes": 0,
+      "shuffle_write_bytes": 21377205,
+      "tasks": 20,
+      "max_task_ms": 228.0,
+      "median_task_ms": 212.0,
+      "skew_ratio": 1.08,
+      "p95_task_ms": 222.0
+    },
+    {
+      "stage_id": 11,
+      "stage_name": "collect at /mnt/data_disk_2/lipeishuo/meta-lens/jobs/spark/skew_experiment.py:157",
+      "shuffle_read_bytes": 218782,
+      "shuffle_write_bytes": 0,
+      "tasks": 1,
+      "max_task_ms": 38.0,
+      "median_task_ms": 38.0,
+      "skew_ratio": 1.0,
+      "p95_task_ms": 38.0
+    }
+  ],
+  "config": {
+    "mode": "aqe",
+    "n_salt": 32,
+    "limit": 0,
+    "hot_n": 3
+  },
+  "provenance": {
+    "git_commit": "0000000000000000000000000000000000000000",
+    "dirty": false,
+    "seed": 7,
+    "config_hash": "1e01c8f732850e48",
+    "created_at": "2026-12-15T12:05:21.994890+00:00",
+    "command": "/mnt/data_disk_2/lipeishuo/meta-lens/jobs/spark/skew_experiment.py --mode aqe --out experiments/D1/aqe-r1.json",
+    "app_id": "local-1797336306706"
+  }
+}

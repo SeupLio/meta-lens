@@ -1,0 +1,35 @@
+{
+  "domain": "video",
+  "engine": "serving",
+  "checks": [
+    {
+      "metric": "impressions",
+      "detail": 3235996.0,
+      "wide_table": 3235996.0,
+      "materialized": 3235996.0,
+      "rel_diff_wide": 0.0,
+      "rel_diff_mv": 0.0,
+      "ok": true
+    },
+    {
+      "metric": "clicks",
+      "detail": 1223163.0,
+      "wide_table": 1223163.0,
+      "materialized": 1223163.0,
+      "rel_diff_wide": 0.0,
+      "rel_diff_mv": 0.0,
+      "ok": true
+    },
+    {
+      "metric": "long_views",
+      "detail": 841198.0,
+      "wide_table": 841198.0,
+      "materialized": 841198.0,
+      "rel_diff_wide": 0.0,
+      "rel_diff_mv": 0.0,
+      "ok": true
+    }
+  ],
+  "self_test": null,
+  "ok": true
+}

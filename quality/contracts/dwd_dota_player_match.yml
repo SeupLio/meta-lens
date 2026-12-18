@@ -1,0 +1,17 @@
+table: lake.dwd.dota_player_match
+checks:
+  - name: row_count_not_collapsed
+    type: row_count_min
+    min: 1000000
+  - name: player_match_unique
+    type: unique
+    columns: match_id, player_slot
+  - name: match_id_present
+    type: null_rate_max
+    column: match_id
+    max: 0.0
+  - name: win_is_boolean
+    type: range
+    column: win
+    min: 0
+    max: 1

@@ -1,0 +1,215 @@
+{
+  "cases": {
+    "row_drop": {
+      "blocked": true,
+      "checks": [
+        {
+          "name": "volume",
+          "type": "row_count_min",
+          "ok": false,
+          "actual": 5,
+          "min": 10
+        },
+        {
+          "name": "pk",
+          "type": "unique",
+          "ok": true,
+          "duplicates": 0
+        },
+        {
+          "name": "nulls",
+          "type": "null_rate_max",
+          "ok": true,
+          "actual": 0.0,
+          "max": 0.1
+        },
+        {
+          "name": "range",
+          "type": "range",
+          "ok": true,
+          "violations": 0,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "drift",
+          "type": "mean_shift_max",
+          "ok": true,
+          "actual_mean": 2.0,
+          "baseline_mean": 4.5,
+          "shift": 2.5,
+          "max_shift": 8.67
+        }
+      ]
+    },
+    "duplicate_pk": {
+      "blocked": true,
+      "checks": [
+        {
+          "name": "volume",
+          "type": "row_count_min",
+          "ok": true,
+          "actual": 11,
+          "min": 10
+        },
+        {
+          "name": "pk",
+          "type": "unique",
+          "ok": false,
+          "duplicates": 1
+        },
+        {
+          "name": "nulls",
+          "type": "null_rate_max",
+          "ok": true,
+          "actual": 0.0,
+          "max": 0.1
+        },
+        {
+          "name": "range",
+          "type": "range",
+          "ok": true,
+          "violations": 0,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "drift",
+          "type": "mean_shift_max",
+          "ok": true,
+          "actual_mean": 4.090909090909091,
+          "baseline_mean": 4.5,
+          "shift": 0.40909090909090917,
+          "max_shift": 8.67
+        }
+      ]
+    },
+    "null_spike": {
+      "blocked": true,
+      "checks": [
+        {
+          "name": "volume",
+          "type": "row_count_min",
+          "ok": true,
+          "actual": 10,
+          "min": 10
+        },
+        {
+          "name": "pk",
+          "type": "unique",
+          "ok": true,
+          "duplicates": 0
+        },
+        {
+          "name": "nulls",
+          "type": "null_rate_max",
+          "ok": false,
+          "actual": 0.5,
+          "max": 0.1
+        },
+        {
+          "name": "range",
+          "type": "range",
+          "ok": false,
+          "violations": 5,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "drift",
+          "type": "mean_shift_max",
+          "ok": true,
+          "actual_mean": 7.0,
+          "baseline_mean": 4.5,
+          "shift": 2.5,
+          "max_shift": 8.67
+        }
+      ]
+    },
+    "out_of_range": {
+      "blocked": true,
+      "checks": [
+        {
+          "name": "volume",
+          "type": "row_count_min",
+          "ok": true,
+          "actual": 10,
+          "min": 10
+        },
+        {
+          "name": "pk",
+          "type": "unique",
+          "ok": true,
+          "duplicates": 0
+        },
+        {
+          "name": "nulls",
+          "type": "null_rate_max",
+          "ok": true,
+          "actual": 0.0,
+          "max": 0.1
+        },
+        {
+          "name": "range",
+          "type": "range",
+          "ok": false,
+          "violations": 1,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "drift",
+          "type": "mean_shift_max",
+          "ok": false,
+          "actual_mean": 14.6,
+          "baseline_mean": 4.5,
+          "shift": 10.1,
+          "max_shift": 8.67
+        }
+      ]
+    },
+    "distribution_drift": {
+      "blocked": true,
+      "checks": [
+        {
+          "name": "volume",
+          "type": "row_count_min",
+          "ok": true,
+          "actual": 10,
+          "min": 10
+        },
+        {
+          "name": "pk",
+          "type": "unique",
+          "ok": true,
+          "duplicates": 0
+        },
+        {
+          "name": "nulls",
+          "type": "null_rate_max",
+          "ok": true,
+          "actual": 0.0,
+          "max": 0.1
+        },
+        {
+          "name": "range",
+          "type": "range",
+          "ok": true,
+          "violations": 0,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "drift",
+          "type": "mean_shift_max",
+          "ok": false,
+          "actual_mean": 50.5,
+          "baseline_mean": 4.5,
+          "shift": 46.0,
+          "max_shift": 8.67
+        }
+      ]
+    }
+  },
+  "all_blocked": true
+}

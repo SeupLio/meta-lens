@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "benchmark": "lineage_perturbation",
+  "tier": "T2",
+  "status": "completed",
+  "started_at": "2026-12-13T14:02:36.004970+00:00",
+  "commit": "unknown",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "cpu_count": 256,
+    "hostname": "ruc-ESC8000A-E12",
+    "executable": "/mnt/data_disk_2/lipeishuo/meta-lens/.venv/bin/python"
+  },
+  "datasets": [
+    {
+      "name": "serving",
+      "path": "data/serving/serving.duckdb",
+      "exists": true,
+      "sha256": "88b79f7c9675acac064639f38cf6e7063ba008f81cb808da4b4ebf6078925851",
+      "rows": null,
+      "bytes": 536576
+    }
+  ],
+  "metrics": {
+    "sample_player_rows": {
+      "value": 25130
+    },
+    "sample_match_rows": {
+      "value": 2513
+    },
+    "sample_video_rows": {
+      "value": 32734
+    },
+    "queries": {
+      "value": 5
+    },
+    "combined_lineage": {
+      "value": {
+        "tp": 8,
+        "fp": 7,
+        "fn": 222,
+        "precision": 0.5333333333333333,
+        "recall": 0.034782608695652174,
+        "f1": 0.06530612244897958
+      }
+    },
+    "data_dependency_truth_size": {
+      "value": 216
+    },
+    "control_dependency_truth_size": {
+      "value": 16
+    }
+  },
+  "artifacts": [
+    {
+      "path": "/mnt/data_disk_2/lipeishuo/meta-lens/runs/lineage_perturbation/details.json",
+      "sha256": "2a5a5f9330fc98cd7ba546e885cd55cd81fb71949906bd2eed924cef819692b5"
+    }
+  ],
+  "notes": [
+    "Parser currently emits data-flow edges only; control truth is reported separately and not credited as parser recall.",
+    "Ground truth uses deterministic real-data samples, not TPC-DS/BIRD; this run validates the perturbation method and implementation."
+  ],
+  "finished_at": "2026-12-13T14:02:50.431957+00:00",
+  "elapsed_seconds": 14.427035
+}

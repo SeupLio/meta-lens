@@ -1,0 +1,26 @@
+{
+  "player_match_rows": 2536810,
+  "match_rows": 253681,
+  "quarantined_matches": 8,
+  "elapsed_s": 75.8,
+  "reconcile": {
+    "ods_to_dwd_player_match": {
+      "upstream": 2536810,
+      "downstream": 2536810,
+      "ok": true
+    },
+    "players_per_match_10": {
+      "upstream": 0,
+      "downstream": 0,
+      "ok": true
+    },
+    "winner_side_5": {
+      "upstream": 0,
+      "downstream": 0,
+      "ok": true
+    },
+    "_all_ok": true
+  },
+  "patches": 5,
+  "heroes": 128
+}

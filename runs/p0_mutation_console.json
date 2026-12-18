@@ -1,0 +1,58 @@
+{
+  "baseline": {
+    "row_citation": "PASS",
+    "ratio_two_periods": "PASS",
+    "ratio_requires_periods": "PASS",
+    "filter_reachability": "PASS",
+    "time_reachability": "PASS",
+    "retention_constraints": "PASS"
+  },
+  "baseline_ok": true,
+  "mutants": [
+    {
+      "id": "cross_row_total_citation",
+      "kind": "system",
+      "target": "row_citation",
+      "caught": true,
+      "outcome": "FAIL: AssertionError: "
+    },
+    {
+      "id": "single_period_ratio",
+      "kind": "system",
+      "target": "ratio_two_periods",
+      "caught": true,
+      "outcome": "FAIL: AttributeError: 'NoneType' object has no attribute 'start'"
+    },
+    {
+      "id": "missing_period_validation",
+      "kind": "system",
+      "target": "ratio_requires_periods",
+      "caught": true,
+      "outcome": "FAIL: AttributeError: 'Session' object has no attribute 'query'"
+    },
+    {
+      "id": "silent_filter_drop",
+      "kind": "system",
+      "target": "filter_reachability",
+      "caught": true,
+      "outcome": "FAIL: AssertionError: Regex pattern did not match.\n  Expected regex: '拒绝编译'\n  Actual message: '过滤维度 hero__primary_attr 无法从模型 match 到达，拒绝静默丢弃'"
+    },
+    {
+      "id": "silent_time_drop",
+      "kind": "system",
+      "target": "time_reachability",
+      "caught": true,
+      "outcome": "FAIL: AssertionError: Regex pattern did not match.\n  Expected regex: '拒绝编译'\n  Actual message: '维度 dims__event_dt__day 无法从 facts 经多对一关系到达（会扇出）；请改为从 dims 侧定义指标，或先在数仓里打平'"
+    },
+    {
+      "id": "retention_ignores_constraints",
+      "kind": "system",
+      "target": "retention_constraints",
+      "caught": true,
+      "outcome": "FAIL: Failed: DID NOT RAISE CompileError"
+    }
+  ],
+  "survivors": [],
+  "restored": true,
+  "ok": true
+}

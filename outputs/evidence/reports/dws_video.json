@@ -1,0 +1,24 @@
+{
+  "video_daily": 2530321,
+  "user_daily": 606780,
+  "tag_daily": 1237,
+  "elapsed_s": 47.1,
+  "reconcile": {
+    "dwd_to_video_daily": {
+      "upstream": 3235996,
+      "downstream": 3235996,
+      "ok": true
+    },
+    "dwd_to_user_daily": {
+      "upstream": 3235996,
+      "downstream": 3235996,
+      "ok": true
+    },
+    "dwd_to_tag_daily": {
+      "upstream": 3235996,
+      "downstream": 3235996,
+      "ok": true
+    },
+    "_all_ok": true
+  }
+}
