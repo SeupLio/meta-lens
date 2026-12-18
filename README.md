@@ -1,5 +1,7 @@
 # Meta-Lens
 
+![CI](https://github.com/SeupLio/meta-lens/actions/workflows/ci.yml/badge.svg)
+
 Meta-Lens 是一个可复现的**湖仓 + 指标语义层**工程：从真实业务数据（Dota 2 公开对局、KuaiRand 视频曝光日志）出发，覆盖批处理分层建模、数据质量契约、三路径对账、Spark Join 性能实验、Kafka → Flink → Paimon 流式湖仓、MetricQL 语义编译、列级血缘、因果分析与一个可运行的交互演示平台。
 
 项目强调**证据优先**：每个结论都对应 `runs/` 或 `outputs/evidence/` 下的落盘 JSON/日志与可复现命令；没有跑过的评测在 `bench/registry.yaml` 里明确标为 `planned` / `adapter_ready` / `requires_api`，不会写进结论。
@@ -53,7 +55,7 @@ OpenDota Explorer / heroStats        KuaiRand parquet
 | 质量契约坏数据注入 | 5/5 阻断（行数骤降、主键重复、空值激增、越界、分布漂移） | `outputs/evidence/reports/quality_injection.json` |
 | 指标卡 | 72 张（game 38 / video 34），不完整卡 0 | `metric_platform/build.py` |
 | 语义蜕变检查 / 编译执行 | 35 项通过；929 条编译执行 | `outputs/Meta-Lens-showcase-data.json` |
-| 血缘执行级扰动 | 5 个案例；合并 P=0.467、R=0.280、F1=0.350 | `runs/lineage_perturbation/latest.json`（历史快照见展示数据） |
+| 血缘执行级扰动 | 5 个案例；合并 P=0.467、R=0.280、F1=0.350 | `outputs/evidence/runs/lineage_perturbation/latest.json` |
 | MetricFlow 真实 SQL 差分 | 107/107 一致，0 错误（固定双域样本） | `runs/metricflow_diff/latest.json` |
 | Spark Join 性能实验 | 5 策略 × 3 轮；广播小表中位 13.63 s（默认 14.98 s，-9.0%）；AQE -6.3%；五策略输出行数与校验和一致 | `runs/skew_experiment/latest.json`、`raw/` |
 | 流式湖仓对账 | Kafka → Flink → Paimon：60,002 条事件、1,200 个 1 分钟窗口、1,200 行，0 不一致 | `runs/lakehouse_ecosystem.json` |
