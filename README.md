@@ -2,9 +2,30 @@
 
 ![CI](https://github.com/SeupLio/meta-lens/actions/workflows/ci.yml/badge.svg)
 
-Meta-Lens 是一个可复现的**湖仓 + 指标语义层**工程：从真实业务数据（Dota 2 公开对局、KuaiRand 视频曝光日志）出发，覆盖批处理分层建模、数据质量契约、三路径对账、Spark Join 性能实验、Kafka → Flink → Paimon 流式湖仓、MetricQL 语义编译、列级血缘、因果分析、真实 LLM 工具调用 Agent 与一个可运行的交互演示平台。
+Meta-Lens 是一个以**指标语义层**为主线的湖仓工程：核心解决“同一指标口径漂移、JOIN 扇出、坏数据静默进入下游、报告数字无法追溯”这四个数仓信任问题；批处理湖仓、流式生态、Join 性能实验、真实 LLM Agent、血缘与演示平台都围绕这条主线做扩展验证，而不是并列卖点。
 
 项目强调**证据优先**：每个结论都对应 `runs/` 或 `outputs/evidence/` 下的落盘 JSON/日志与可复现命令；没有跑过的评测在 `bench/registry.yaml` 里明确标为 `planned` / `adapter_ready` / `requires_api`，不会写进结论。
+
+## 主线与扩展
+
+**主线（唯一突出亮点）：指标语义层与可核对指标证据链。** 它回答的是“这个指标到底怎么算、为什么不会算错、每个数字能不能回指到查询结果”：
+
+1. **统一指标定义**：Dota 2 / KuaiRand 双域 72 个指标（game 38 / video 34），一个指标只有一处权威定义（`semantic/models/`）。
+2. **编译期防错**：MetricQL → SQL 编译器先按各自模型聚合再连接（防扇出）、比率分子分母分别聚合、不可达过滤/时间直接拒绝编译、`count_distinct` 粒度保护；每条查询带 `query_id` 账本（`semantic/compiler.py`、`semantic/executor.py`）。
+3. **质量与对账**：5 类可执行质量契约对坏数据 5/5 阻断；DWD 明细、DWS 宽表、服务层预聚合表三路径对账 5/5 差值 0。
+4. **外部校验**：真实 MetricFlow 0.214.0 Engine 在固定双域样本上 107/107 SQL 一致、0 错误；35 项语义蜕变检查通过、929 条编译执行。
+
+**扩展（围绕主线的验证，不作为并列卖点）**：
+
+| 扩展 | 它为主线验证什么 | 关键证据 |
+|---|---|---|
+| Spark + Iceberg 批处理底座 | 给语义层提供真实分层数据（ODS→DWD→DWS→DuckDB 服务层） | 253 万行 Dota 对局、324 万行 KuaiRand 曝光；14 张表导出 |
+| Spark Join 性能实验 | 验证批处理底座的倾斜优化取舍 | 5 策略 × 3 轮；广播小表 13.63 s（默认 14.98 s，-9.0%）；输出行数与校验和一致 |
+| Kafka → Flink → Paimon 流式湖仓 | 验证同一窗口口径下的流批对账与故障恢复 | 60,002 条事件、1,200 个 1 分钟窗口、0 不一致；强杀 TaskManager 后从 checkpoint 恢复（restored=7） |
+| 真实 LLM 工具调用 Agent | 验证语义层可被模型安全调用：工具白名单、错误恢复、数字引用校验 | BFCL v4 200 题 170/200（85.0%）；Agent 演示 5 步 `verified=true` |
+| 血缘 / 因果 / 演示平台 | 支撑指标变更影响分析、专项分析与可视化交付 | 5 个血缘扰动案例；可运行交互演示平台 |
+
+**一句话版本**：主线是把指标口径做成“可定义、可编译、可阻断、可对账、可追溯”的语义层；流式、性能实验、LLM Agent 等都是在这条主线上做的扩展验证。
 
 ```text
 OpenDota Explorer / heroStats        KuaiRand parquet
