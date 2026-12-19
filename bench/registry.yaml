@@ -1,8 +1,18 @@
 # Meta-Lens public evaluation registry.
 # Status is evidence-aware: planned != downloaded != run != submitted.
 version: 3
-updated_at: "2026-12-18"
+updated_at: "2026-12-19"
 benchmarks:
+  bfcl_v4:
+    tier: T1
+    module: agent
+    status: completed
+    scope: BFCL v4 official questions/possible_answer; fixed slice 50 per category (simple_python, multiple, parallel, irrelevance); 200 total
+    source: https://github.com/ShishirPatil/gorilla/tree/main/berkeley-function-call-leaderboard
+    protocol: official bfcl-eval 2026.3.23 ast_checker; irrelevance = no function call; model step-5 via OpenAI-compatible API; temperature 0
+    metrics: [accuracy, passed, total, by_category, avg_tool_calls]
+    resources: [llm_api]
+    evidence: runs/bfcl_eval.json
   tpch_duckdb:
     tier: T1
     module: serving

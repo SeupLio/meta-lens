@@ -241,6 +241,7 @@ P0 修复另外做了变异敏感性检查：重新注入 6 个旧缺陷后，�
 | 评测 | registry 状态 | 当前结论 |
 |---|---|---|
 | TPC-H SF1（DuckDB） | `completed` | lineitem 6,001,215 行；22/22 查询结果与内置参考答案一致；22 查询总耗时 6.41s（中位 222ms，最大 1,008ms，单机 256 核） |
+| BFCL v4 工具调用（step-5） | `completed`（本地固定切片） | 200 题 170/200 = 85.0%：simple_python 42/50、multiple 43/50、parallel 41/50、irrelevance 44/50；官方 `bfcl-eval 2026.3.23` AST checker 判分；非官方榜单提交 |
 | MetricFlow 真实参照 | `completed`（样本级） | 107/107 一致，0 错误；不是生产规模性能或 dbt 全链路验收 |
 | TPC-DS SF100 | `planned` | 未跑；无 99 查询耗时、核时或结果校验 |
 | Nexmark | `planned` | 未跑；无吞吐、p99、checkpoint、故障恢复 |
@@ -252,6 +253,21 @@ P0 修复另外做了变异敏感性检查：重新注入 6 个旧缺陷后，�
 | OpenDota 对账 | `runnable` | runner 可执行；当前归档无 run card，不能声明本次对账通过 |
 | DABstep / Spider 2.0 / BIRD | `requires_api` / `requires_assets` / `adapter_ready` | 未跑；无公开榜单成绩 |
 | SFT + GRPO | `requires_gpu` | 未跑；只有奖励函数与评测设计 |
+
+### 5.8 真实 LLM 工具调用 Agent 与 BFCL v4 公开基准
+
+**Agent 实现**（`agent/llm_client.py`、`agent/llm_agent.py`）：
+
+- 通过 OpenAI 兼容 `/chat/completions` 接口调用模型（配置只从环境变量 `ML_LLM_BASE_URL` / `ML_LLM_API_KEY` / `ML_LLM_MODEL` 读取，不落盘、不进仓库）。
+- 工具集复用语义层：`list_metrics`、`describe_metric`（返回 `<model>__<dim>` 维度引用与时间维度）、`query_metrics`（经 `MetricQuery` 校验与 `SemanticSession` 执行，记录 `query_id`、SQL、结果行与耗时）；没有任意 SQL / shell 工具。
+- 循环最多 8 步：模型自主规划工具调用 → 工具错误以结构化 JSON 返回（含 `available_metrics` / `available_dimensions` / `hint`）→ 模型修正参数重试；最终回答中的每个数字由 `agent/verifier.py` 对照本次查询结果逐单元格校验，未通过则把 issue 反馈给模型重写。
+- 真实运行证据（`runs/llm_agent_demo.json`，模型 `step-5`）：问题“视频域各 Tab 的 CTR 是多少？给出 CTR 最高的前三个 Tab 及其 CTR 和曝光次数”，5 步完成，`verified=true`，0 个 issue；轨迹显示模型先调用 `list_metrics`/`describe_metric`，再调用 `query_metrics`，中途因引用列写错被校验器打回后自行修正。
+
+**BFCL v4 公开基准**（`bench/bfcl_eval.py`）：
+
+- 题目与 `possible_answer` 为官方 BFCL v4 数据（`bench/data/bfcl/`）；判分直接调用官方 `bfcl-eval 2026.3.23` 的 `bfcl_eval.eval_checker.ast_eval.ast_checker`，irrelevance 按官方“不得输出函数调用”规则。脚本只做 OpenAI tools 的 schema 转换、调用模型与结果汇总。
+- 固定切片：每类前 50 题，共 200 题，模型 `step-5`，temperature=0，4 并发；结果 **170/200 = 85.0%**：simple_python 42/50（84%）、multiple 43/50（86%）、parallel 41/50（82%）、irrelevance 44/50（88%）。失败原因分布：漏调用/多调用（wrong_count）、参数值或嵌套类型不符、irrelevance 误调用；其中 1 题因服务端返回 `Service temporarily unavailable` 计为失败。
+- **边界**：这是本地固定切片复现，不是官方 leaderboard 提交，也不代表 DABstep / Spider 2.0 / BIRD 等端到端数据 Agent 成绩；BFCL 只衡量函数调用选择与参数生成。
 
 ## 6. 复现与可信度
 
@@ -282,7 +298,7 @@ P0 修复另外做了变异敏感性检查：重新注入 6 个旧缺陷后，�
 - Spark 五策略 Join 实验已跑并归档，但只是单机 `local[48]`、254 万行规模的三轮实验，不是分布式集群或 TPC-DS 性能结论；小文件治理前后对比仍缺失。
 - 展示页中的 RCA 分解是观察性前后期对比，不是因果效应。
 - 受控分析工作流展示报告已通过引用校验；但只有固定问题闭环，仍缺 10 题端到端验收与公开基准，也没有真实 LLM 规划与错误恢复。
-- 没有 Helmsman replay、公开 Agent 基准、GPU 训练或模型提升数据。
+- 没有 Helmsman replay、DABstep / Spider 2.0 / BIRD 端到端数据 Agent 榜单、GPU 训练或模型提升数据；BFCL v4 工具调用已完成 200 题本地复现（85.0%）。
 
 ### 7.3 建议优先级
 
@@ -291,7 +307,7 @@ P0 修复另外做了变异敏感性检查：重新注入 6 个旧缺陷后，�
 3. 在有资源环境跑 TPC-DS，先校验结果再报告性能。
 4. 获取 TSB-AD、Squeeze、Raha/Baran、mpdta 官方数据并运行 T2。
 5. 部署调度与血缘平台，完成 Airflow/Marquez 验收。
-6. 流式生态已跑通，下一步补流批对账、TaskManager 故障恢复与 StarRocks 双湖表；最后推进公开 Agent 榜单与 GPU 训练，避免用适配器状态替代实测结果。
+6. 流式生态已完成流批对账与 TaskManager 故障恢复，下一步补迟到数据侧输出与 StarRocks 双湖表；真实 LLM Agent 与 BFCL v4 已完成，下一步推进 DABstep / Spider 2.0 / BIRD 端到端榜单与 GPU 训练。
 
 ## 8. 结论
 

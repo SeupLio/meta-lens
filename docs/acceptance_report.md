@@ -28,7 +28,7 @@
 | G-M3 流处理与湖表对比 | 部分 | Kafka → Flink → Paimon 流式管道已跑通：6 万事件、1,200 个 1 分钟窗口流批对账 0 不一致；TaskManager 强杀后从 checkpoint 恢复并继续聚合 | 无迟到数据侧输出、无 StarRocks 双湖表性能数据 |
 | G-M4 语义层与指标平台 | 部分 | 50 个手写黄金用例定义、防扇出/去重保护、5 项三路径差值 0、72 张卡、35 项蜕变、929 条编译执行、MetricFlow 样本级 107/107 一致 | 无 StarRocks 实测；无生产全量 MetricFlow 差分；无 Superset/Tableau |
 | G-M5 血缘与分析专题 | 部分 | 列级血缘、影响分析、5 个扰动案例、比率恒等式与 DID 实现 | 无全项目 SQL 覆盖率报告、200 次 DID 模拟、20 场景人工核验、版本因果专题 |
-| G-M6 Data Agent | 部分 | 白名单、query_id 账本、数字引用校验器、真实服务层报告生成；展示报告 `verified=true` | 无 Helmsman replay、10 题闭环、公开基准成绩 |
+| G-M6 Data Agent | 部分 | 白名单、query_id 账本、数字引用校验器、真实服务层报告生成；真实 LLM 工具调用 Agent（规划/错误恢复/引用校验）；BFCL v4 200 题 170/200（85.0%，官方 ast_checker 判分） | 无 Helmsman replay、10 题闭环、DABstep/Spider 2.0/BIRD 端到端榜单 |
 | G-M7 NL→MetricQL 训练 | 未完成 | 奖励函数与评测设计存在 | 无 GPU、SFT/GRPO 冒烟、去泄漏报告、训练前后准确率 |
 | G-M8 数据产品化 | 未完成 | 指标卡与展示站可视为产品化起点 | 无需求看板、30+ 需求、prompt 调优记录、自助问答 PRD |
 | G-M9 交付 | 部分 | README、技术报告、验收报告、最终 run card 与测试日志已归档 | 当前归档缺原始数据和服务层，未完成干净环境 L1 + QUICK 复现验收 |
@@ -165,7 +165,7 @@
 
 **判定：部分。** 方法与基础实现存在，但公开真值规模、模拟验证和业务专题不足。
 
-## 9. G-M6：Data Agent（当前仅受控分析工作流）
+## 9. G-M6：Data Agent（确定性工作流 + 真实 LLM 工具调用 Agent）
 
 ### 已完成/部分完成
 
@@ -173,6 +173,8 @@
 - `semantic/executor.py` 与 `agent/tools.py` 保留 query_id、SQL、结果与耗时。
 - `agent/verifier.py` 能检查无引用数字、未知查询、单元格不匹配，并支持百分比、千分位、万/亿与舍入。
 - `serve/site/build.py` 通过真实 MetricQL 查询生成展示报告并执行校验。
+- **真实 LLM 工具调用 Agent**：`agent/llm_client.py` + `agent/llm_agent.py` 通过 OpenAI 兼容接口调用模型，工具为 `list_metrics` / `describe_metric` / `query_metrics`；工具错误返回结构化提示，模型可修正重试；最终回答经 `verify_report` 校验，失败会反馈给模型重写。证据 `runs/llm_agent_demo.json`（5 步、`verified=true`）。
+- **BFCL v4 公开基准**：`bench/bfcl_eval.py` 使用官方题目与 possible_answer，调用官方 `bfcl-eval 2026.3.23` 的 AST checker 判分；200 题（每类前 50）170/200 = 85.0%（simple_python 84%、multiple 86%、parallel 82%、irrelevance 88%）。证据 `runs/bfcl_eval.json`。这是本地固定切片复现，不是官方榜单提交。
 - RCA 与异常工具已有实现入口。
 
 ### 未完成
@@ -183,10 +185,10 @@
 - 没有 D9 RCA Recall@1/3/5、误报率及多基线对照。
 - 没有游戏 150 题、视频 80 题执行准确率与有/无校验器对照。
 - 没有跨域迁移“新增配置行数、Agent 代码 git diff=0”的自动门证据。
-- DABstep、Spider 2.0、BIRD 均未跑；无公开榜单成绩。
+- DABstep、Spider 2.0、BIRD 等端到端数据 Agent 榜单未跑；BFCL v4 仅衡量函数调用选择与参数生成，不能替代端到端分析能力验收。
 - `causal_check` 仅接受调用方准备好的面板并运行三种 DID 估计器，不能自动完成版本事件选择；`render_chart` 输出可嵌入的 SVG，但没有独立图表服务。
 
-**判定：部分。** 治理与校验组件存在，真实服务层展示报告已通过校验，但阶段门仍缺 Helmsman 回放、10 题闭环和公开基准成绩。
+**判定：部分。** 已补上真实 LLM 工具调用 Agent 与 BFCL v4 公开基准（85.0%），治理与校验组件存在；但阶段门仍缺 Helmsman 回放、10 题闭环与 DABstep/Spider 2.0/BIRD 端到端成绩。
 
 ## 10. G-M7：NL→MetricQL 训练
 
@@ -251,6 +253,7 @@
 |---|---|---|
 | MetricFlow 真实参照 | `completed`（样本级） | 真实 Python Engine 生成 SQL，107/107 一致、0 错误；生产全量差分尚未跑 |
 | TPC-H SF1（DuckDB） | `completed` | 22/22 查询与参考答案一致；lineitem 6,001,215 行；总耗时 6.41s |
+| BFCL v4 工具调用 | `completed`（本地切片） | 200 题 170/200 = 85.0%；官方 `bfcl-eval 2026.3.23` AST checker 判分；非官方榜单提交 |
 | TPC-DS | `planned` | 未跑，无 SF100/99 查询/核时数据 |
 | Nexmark | `planned` | 未跑，无流处理指标 |
 | Raha/Baran | `adapter_ready` | 未跑，5/5 契约阻断不是单元格 F1 |
@@ -274,9 +277,9 @@
 - 迟到数据侧输出对账：未做；Exactly-once 端到端语义未做形式化验证。
 - TPC-H SF1：22/22 答案一致；MetricFlow 生产全量差分：未跑，归档样本级真实参照已完成。
 - TPC-DS、Nexmark、TSB-AD、Squeeze、R did 真实参照：未跑。
-- DABstep/Spider 2.0/BIRD 公开成绩：未产生。
+- BFCL v4 工具调用：200 题本地复现 170/200（85.0%）；DABstep/Spider 2.0/BIRD 端到端公开成绩：未产生。
 - GPU、SFT+GRPO 训练：未执行。
-- 受控工作流展示报告当前校验：通过（固定问题闭环，不等于端到端验收或自主 Agent 能力）。
+- 受控工作流展示报告当前校验：通过；真实 LLM Agent 演示 `verified=true`（单条闭环，不等于 10 题端到端验收）。
 - 干净环境全量/抽样复现签收：未完成。
 
 ## 15. 下一步验收建议
@@ -286,4 +289,4 @@
 3. **补 G-M0/G-M1**：数据源表、版本兼容说明、两域 1% 抽样、续传/限速/人工核验。
 4. **补 G-M2/G-M3**：部署 Airflow/Marquez，完成小文件治理报告；流式生态已完成流批对账与故障恢复，下一步补迟到数据侧输出与 StarRocks 双湖表。
 5. **补 G-M4/G-M5**：MetricFlow 真实差分、StarRocks 执行、公开血缘真值、DID 200 次模拟与人工核验。
-6. **最后推进 T1 Agent 与 GPU 训练**：先估算 API/GPU 成本，再按官方协议运行并提交。
+6. **推进 T1 Agent 与 GPU 训练**：BFCL v4 工具调用已完成本地 200 题复现（85.0%）；下一步按官方协议跑 DABstep / Spider 2.0 / BIRD 端到端榜单，并估算 GPU 训练成本。

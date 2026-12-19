@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/SeupLio/meta-lens/actions/workflows/ci.yml/badge.svg)
 
-Meta-Lens 是一个可复现的**湖仓 + 指标语义层**工程：从真实业务数据（Dota 2 公开对局、KuaiRand 视频曝光日志）出发，覆盖批处理分层建模、数据质量契约、三路径对账、Spark Join 性能实验、Kafka → Flink → Paimon 流式湖仓、MetricQL 语义编译、列级血缘、因果分析与一个可运行的交互演示平台。
+Meta-Lens 是一个可复现的**湖仓 + 指标语义层**工程：从真实业务数据（Dota 2 公开对局、KuaiRand 视频曝光日志）出发，覆盖批处理分层建模、数据质量契约、三路径对账、Spark Join 性能实验、Kafka → Flink → Paimon 流式湖仓、MetricQL 语义编译、列级血缘、因果分析、真实 LLM 工具调用 Agent 与一个可运行的交互演示平台。
 
 项目强调**证据优先**：每个结论都对应 `runs/` 或 `outputs/evidence/` 下的落盘 JSON/日志与可复现命令；没有跑过的评测在 `bench/registry.yaml` 里明确标为 `planned` / `adapter_ready` / `requires_api`，不会写进结论。
 
@@ -61,7 +61,9 @@ OpenDota Explorer / heroStats        KuaiRand parquet
 | 流式湖仓对账 | Kafka → Flink → Paimon：60,002 条事件、1,200 个 1 分钟窗口、1,200 行，0 不一致 | `runs/lakehouse_ecosystem.json` |
 | 流式故障恢复 | `kill -9` TaskManager 后新实例注册，从 checkpoint 恢复（restored=7），恢复后 10,001 条新事件仍对账 0 不一致 | `runs/fault_recovery.json` |
 | TPC-H SF1 公开基准 | DuckDB 2.0.1 内存执行：lineitem 6,001,215 行，22/22 查询与参考答案一致，总耗时 6.41 s（中位 222 ms） | `runs/tpch_duckdb.json` |
-| 自动化测试 | 144 passed；P0 变异敏感性 6/6 | `runs/pytest-final.txt`、`runs/p0_mutation.json` |
+| BFCL v4 工具调用公开基准 | **170/200 = 85.0%**（simple_python 84% · multiple 86% · parallel 82% · irrelevance 88%）；官方 `bfcl-eval 2026.3.23` AST checker 判分 | `runs/bfcl_eval.json` |
+| 真实 LLM 工具调用 Agent | 模型自行规划工具调用与错误恢复，5 步完成 CTR 查询，数字引用校验 `verified=true` | `runs/llm_agent_demo.json` |
+| 自动化测试 | 149 passed；P0 变异敏感性 6/6 | `runs/pytest-final.txt`、`runs/p0_mutation.json` |
 | 交互演示平台 | 真实执行 MetricQL、质量契约、对账、性能实验、流式湖仓与受控工作流 | `serve/platform/`、`outputs/platform-*.png` |
 
 > 三路径指 DWD 明细聚合、DWS 宽表、服务层预聚合表；不是 Spark/Flink/StarRocks 三套引擎对账。  
@@ -122,6 +124,29 @@ python -m bench.tpch_duckdb --sf 1 --out runs/tpch_duckdb.json
 ```
 
 由 DuckDB 内置 `tpch` 扩展现场生成 SF1 数据并运行 22 条查询，结果与 `tpch_answers(1.0)` 参考答案逐单元格比对；需要能下载 DuckDB 扩展的网络。
+
+### 真实 LLM Agent 与 BFCL v4 评测
+
+`agent/llm_agent.py` 是一个真实的 OpenAI 兼容工具调用 Agent：模型自行规划调用 `list_metrics` / `describe_metric` / `query_metrics`，读取工具错误并修正参数（如未知指标、维度引用格式），最终回答里的每个数字都由 `agent/verifier.py` 对照查询结果逐单元格校验；校验失败会把问题反馈给模型重试。
+
+```bash
+export ML_LLM_BASE_URL="https://<openai-compatible-host>/v1"
+export ML_LLM_API_KEY="<api-key>"
+export ML_LLM_MODEL="<model-name>"
+python -m agent.llm_agent --domain video \
+  --question "视频域各 Tab 的 CTR 是多少？请给出 CTR 最高的前三个 Tab 及其 CTR 和曝光次数。" \
+  --out runs/llm_agent_demo.json
+```
+
+工具调用能力使用公开基准 **BFCL v4**（Berkeley Function Calling Leaderboard）评测：题目与 possible_answer 来自官方 BFCL v4 数据（`bench/data/bfcl/`），判分使用官方 `bfcl-eval` 包的 AST checker（`bfcl_eval.eval_checker.ast_eval.ast_checker`，irrelevance 按官方“不得调用函数”规则）。`bench/bfcl_eval.py` 只负责把官方函数定义转成 OpenAI tools、调用模型、把输出交回官方判分器。
+
+```bash
+pip install --no-deps bfcl-eval    # 或设置 BFCL_EVAL_PATH 指向解压后的 bfcl_eval 目录
+python -m bench.bfcl_eval --categories simple_python,multiple,parallel,irrelevance \
+  --limit 50 --workers 4 --out runs/bfcl_eval.json
+```
+
+当前实测（`runs/bfcl_eval.json`，模型 `step-5`，200 题）：**170/200 = 85.0%**；分类：simple_python 42/50（84%）、multiple 43/50（86%）、parallel 41/50（82%）、irrelevance 44/50（88%）。其中 1 题因服务端返回 `Service temporarily unavailable` 计为失败；该结果是固定切片（每类前 50 题）的本地复现，不是官方榜单提交，也不代表 DABstep / Spider 2.0 / BIRD 等数据 Agent 端到端成绩。
 
 ## 流式湖仓：Kafka → Flink → Paimon
 
@@ -208,19 +233,19 @@ done; done
 - **质量契约阻断下游**：行数下限、唯一性、空值率、值域、均值漂移五类契约不仅告警，坏数据必须返回 `BLOCK_DOWNSTREAM`。
 - **证据可核对**：每次实验先校验输出行数与校验和，再比较耗时；`runs/code_manifest.json` 记录源码 SHA-256 与树哈希；`scripts/p0_mutation_check.py` 重新注入历史缺陷验证测试能抓住。
 - **流批同一口径**：流式窗口固定 UTC，批处理侧用同一窗口定义从 Kafka 事件重算，逐行比对；不拿“看起来差不多”的聚合值当一致。
-- **受控分析工作流**：白名单工具 + MetricQL 取数 + 报告数字引用校验，定位为确定性受控工作流，不冒充自主 LLM Agent。
+- **两种分析模式并存**：确定性受控工作流（不调用 LLM，固定问题可回放）与真实 LLM Agent（OpenAI 兼容工具调用，支持规划、工具错误恢复与数字引用校验），两者共用同一套 MetricQL 编译器、查询账本与校验器。
 
 ## 当前能力边界
 
 | 状态 | 内容 |
 |---|---|
-| 已实测 | Spark 批处理 ODS→DWD→DWS、Parquet 导出、DuckDB 服务层、5 项三路径对账、72 张指标卡、35 项蜕变、929 条编译执行、5 个血缘扰动案例、5/5 契约阻断、MetricFlow 固定样本 107/107 一致、Spark 五策略 Join 三轮实验、Kafka → Flink → Paimon 流式对账与故障恢复、TPC-H SF1 22/22、交互演示平台 |
+| 已实测 | Spark 批处理 ODS→DWD→DWS、Parquet 导出、DuckDB 服务层、5 项三路径对账、72 张指标卡、35 项蜕变、929 条编译执行、5 个血缘扰动案例、5/5 契约阻断、MetricFlow 固定样本 107/107 一致、Spark 五策略 Join 三轮实验、Kafka → Flink → Paimon 流式对账与故障恢复、TPC-H SF1 22/22、BFCL v4 工具调用 170/200（85.0%）、真实 LLM 工具调用 Agent、交互演示平台 |
 | `adapter_ready` | Raha/Baran、TSB-AD、Squeeze/PSqueeze、mpdta/R did、ACIC 2016、BIRD 执行评分 |
 | `runnable` | 血缘扰动、OpenDota 对账 runner；OpenDota 当前无 run card，不能声称本次对账通过 |
 | `planned` | TPC-DS SF100、Nexmark |
-| `requires_api` / `requires_assets` / `requires_gpu` | DABstep、Spider 2.0、BIRD 开放评测、SFT+GRPO；均未跑 |
+| `requires_api` / `requires_assets` / `requires_gpu` | DABstep、Spider 2.0、BIRD 数据 Agent 开放评测、SFT+GRPO；均未跑 |
 
-没有 root/Docker，因此 StarRocks 由 DuckDB + Parquet 只读服务层替代；StarRocks、Airflow、Marquez、Superset、Tableau Public、Steam、MovieLens、GPU 训练均未部署或未接入。流式生态是单机 6 万事件验证，不是生产吞吐或 Exactly-once 形式化证明；TPC-H 是 SF1 单机内存基准，不是 SF100/集群成绩。Agent 公开榜单成绩和 SFT+GRPO 提升均未产生。
+没有 root/Docker，因此 StarRocks 由 DuckDB + Parquet 只读服务层替代；StarRocks、Airflow、Marquez、Superset、Tableau Public、Steam、MovieLens、GPU 训练均未部署或未接入。流式生态是单机 6 万事件验证，不是生产吞吐或 Exactly-once 形式化证明；TPC-H 是 SF1 单机内存基准，不是 SF100/集群成绩。BFCL v4 200 题是本地固定切片复现（非官方榜单提交）；DABstep / Spider 2.0 / BIRD 等数据 Agent 端到端榜单成绩和 SFT+GRPO 提升均未产生。
 
 ## 目录导航
 
@@ -238,6 +263,10 @@ done; done
 | [scripts/verify_lakehouse.py](scripts/verify_lakehouse.py) | 流批对账证据采集 |
 | [scripts/fault_recovery.py](scripts/fault_recovery.py) | TaskManager 故障恢复实验 |
 | [bench/tpch_duckdb.py](bench/tpch_duckdb.py) | TPC-H SF1 公开基准（DuckDB） |
+| [bench/bfcl_eval.py](bench/bfcl_eval.py) | BFCL v4 工具调用公开基准（官方 ast_checker 判分） |
+| [bench/data/bfcl](bench/data/bfcl) | BFCL v4 官方题目与 possible_answer |
+| [agent/llm_agent.py](agent/llm_agent.py) | 真实 LLM 工具调用 Agent（规划 / 工具错误恢复 / 引用校验） |
+| [agent/llm_client.py](agent/llm_client.py) | OpenAI 兼容 Chat Completions 客户端（标准库实现） |
 | [serve/duckdb/build.py](serve/duckdb/build.py) | DuckDB 服务层 |
 | [serve/platform/app.py](serve/platform/app.py) | 标准库交互演示平台 HTTP 服务 |
 | [serve/platform/core.py](serve/platform/core.py) | 平台真实库调用（查询/契约/对账/性能/流式/工作流） |
@@ -246,6 +275,8 @@ done; done
 | [runs/lakehouse_ecosystem.json](runs/lakehouse_ecosystem.json) | 流式湖仓与流批对账证据 |
 | [runs/fault_recovery.json](runs/fault_recovery.json) | TaskManager 故障恢复证据 |
 | [runs/tpch_duckdb.json](runs/tpch_duckdb.json) | TPC-H SF1 基准结果 |
+| [runs/bfcl_eval.json](runs/bfcl_eval.json) | BFCL v4 200 题评测结果与逐题明细 |
+| [runs/llm_agent_demo.json](runs/llm_agent_demo.json) | 真实 LLM Agent 工具调用轨迹与校验结果 |
 | [lineage](lineage) | 列级血缘抽取与影响分析 |
 | [quality](quality) | 数据契约与坏数据演示 |
 | [analysis](analysis) | 异常、RCA、比率分解、DID |

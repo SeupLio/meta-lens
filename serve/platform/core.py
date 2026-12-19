@@ -208,6 +208,16 @@ def _tpch() -> dict[str, Any] | None:
     return data if isinstance(data, dict) else None
 
 
+def _bfcl() -> dict[str, Any] | None:
+    data = _load_json(paths.RUNS / "bfcl_eval.json")
+    return data if isinstance(data, dict) else None
+
+
+def _llm_agent() -> dict[str, Any] | None:
+    data = _load_json(paths.RUNS / "llm_agent_demo.json")
+    return data if isinstance(data, dict) else None
+
+
 def _pytest_passed() -> int | None:
     path = paths.RUNS / "pytest-final.txt"
     if not path.exists():
@@ -365,6 +375,35 @@ def collect_evidence() -> list[dict[str, Any]]:
             "tone": "ok" if tpch.get("ok") else "warn",
         })
 
+    bfcl = _bfcl()
+    if bfcl:
+        by_cat = " · ".join(
+            f"{c.get('category')} {round(float(c.get('accuracy') or 0) * 100)}%"
+            for c in bfcl.get("by_category", [])
+        )
+        items.append({
+            "id": "bfcl",
+            "label": "BFCL v4 工具调用公开基准",
+            "value": f"{bfcl.get('passed', 0)}/{bfcl.get('total', 0)} 通过 · {round(float(bfcl.get('accuracy') or 0) * 100)}%",
+            "detail": f"{bfcl.get('model', 'LLM')} · {by_cat} · 官方 ast_checker 判分",
+            "source": "runs/bfcl_eval.json",
+            "tone": "ok" if bfcl.get("accuracy") is not None else "warn",
+        })
+
+    llm_agent = _llm_agent()
+    if llm_agent:
+        items.append({
+            "id": "llm_agent",
+            "label": "真实 LLM 工具调用 Agent",
+            "value": f"{llm_agent.get('steps', 0)} 步 · 引用校验 {'通过' if llm_agent.get('verified') else '未通过'}",
+            "detail": (
+                f"{llm_agent.get('model', 'LLM')} · 域 {llm_agent.get('domain')} · "
+                f"真实规划工具调用与错误恢复，数字逐项核对查询单元格"
+            ),
+            "source": "runs/llm_agent_demo.json",
+            "tone": "ok" if llm_agent.get("verified") else "warn",
+        })
+
     showcase = _load_json(ROOT / "outputs" / "Meta-Lens-showcase-data.json")
     if isinstance(showcase, dict):
         summary = showcase.get("summary", {})
@@ -439,11 +478,13 @@ def collect_meta(db_path: Path = SAMPLE_DB) -> dict[str, Any]:
         "lakehouse": _lakehouse(),
         "fault_recovery": _fault_recovery(),
         "tpch": _tpch(),
+        "bfcl": _bfcl(),
+        "llm_agent": _llm_agent(),
         "limitations": [
             "演示平台运行在归档双域样本上，不代表生产全量规模性能。",
             "语义查询只接受 MetricQL，不开放任意 SQL；执行引擎为 DuckDB。",
-            "受控分析工作流不调用 LLM、不做自主规划，不等同于自主 Data Agent。",
-            "流式生态（Kafka → Flink → Paimon）已在服务器单机部署并跑通：6 万事件、1,200 个 1 分钟窗口与批处理逐行一致，TaskManager 强杀后可从 checkpoint 恢复；TPC-H SF1 22/22 答案一致。Airflow、Marquez、StarRocks 与公开 Agent 榜单尚未部署或运行。",
+            "确定性受控分析工作流不调用 LLM；真实 LLM Agent 在 agent/llm_agent.py 中通过 OpenAI 兼容接口调用语义层工具，BFCL v4 200 题工具调用 170/200（85.0%）。",
+            "流式生态（Kafka → Flink → Paimon）已在服务器单机部署并跑通：6 万事件、1,200 个 1 分钟窗口与批处理逐行一致，TaskManager 强杀后可从 checkpoint 恢复；TPC-H SF1 22/22 答案一致；DABstep / Spider 2.0 / BIRD 数据 Agent 榜单、Airflow、Marquez、StarRocks 与 GPU 训练尚未部署或运行。",
             "Spark 性能实验来自服务器 2,536,810 行真实玩家对局明细，非本地样本。",
         ],
     }

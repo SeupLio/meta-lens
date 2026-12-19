@@ -428,19 +428,19 @@ td.mono{font-family:var(--mono);font-size:11px}
         <div class="view-head">
           <div class="eyebrow">05 / Governed Workflow</div>
           <h2>先保证每个数字有出处，再谈自主规划。</h2>
-          <p class="lead">这是确定性受控分析工作流：白名单工具只允许 MetricQL 取数，报告生成后由校验器逐项核对数字与查询单元格。它不调用 LLM，不做自主规划，也不宣称公开 Agent 榜单成绩。</p>
+          <p class="lead">这是确定性受控分析工作流：白名单工具只允许 MetricQL 取数，报告生成后由校验器逐项核对数字与查询单元格。它不调用 LLM；项目另提供真实 LLM 工具调用 Agent（agent/llm_agent.py），在 BFCL v4 200 题上通过 170 题（85.0%）。</p>
         </div>
         <div class="split">
           <div class="stack">
             <div class="panel">
-              <div class="panel-head"><div><h3>受控问题</h3><div class="panel-sub">从固定问题选择，避免伪装成自由对话</div></div><span class="status-pill warn">非自主 LLM Agent</span></div>
+              <div class="panel-head"><div><h3>受控问题</h3><div class="panel-sub">从固定问题选择，确定性执行</div></div><span class="status-pill warn">确定性工作流（非 LLM）</span></div>
               <div class="stack" id="workflowPresets" style="gap:8px"></div>
             </div>
             <div class="panel">
-              <div class="panel-head"><div><h3>边界声明</h3><div class="panel-sub">面试被追问时直接照实说</div></div></div>
+              <div class="panel-head"><div><h3>能力边界</h3><div class="panel-sub">区分确定性工作流与真实 LLM Agent</div></div></div>
               <ul class="limit-list">
-                <li>没有真实 LLM 规划、工具选择与错误恢复，不称 Data Agent。</li>
-                <li>没有公开 Agent 基准成绩（DABstep / Spider 2.0 / BIRD）。</li>
+                <li>本页工作流不调用 LLM；真实 LLM Agent 见 agent/llm_agent.py，BFCL v4 200 题工具调用 170/200（85.0%）。</li>
+                <li>未跑 DABstep / Spider 2.0 / BIRD 数据 Agent 榜单；BFCL 衡量函数调用，不等同于端到端数据分析能力。</li>
                 <li>校验器检查数值证据，不理解完整自然语言语义。</li>
                 <li>RCA 分解是观察性归因，不是因果结论。</li>
               </ul>
@@ -467,7 +467,7 @@ td.mono{font-family:var(--mono);font-size:11px}
         <div class="evidence-grid" id="evidenceGrid"></div>
         <div class="two-col" style="margin-top:18px">
           <div class="panel">
-            <div class="panel-head"><div><h3>投数仓开发的岗位匹配</h3><div class="panel-sub">当前优先定位</div></div></div>
+            <div class="panel-head"><div><h3>核心工程能力与证据</h3><div class="panel-sub">已实测能力</div></div></div>
             <ul class="limit-list">
               <li><b>Spark / Iceberg：</b>批处理 ODS→DWD→DWS、Iceberg MERGE/快照/文件重写冒烟，以及真实 Join 倾斜实验。</li>
               <li><b>数据建模：</b>双业务域分层模型、明确粒度、先聚合后连接、去重与比率保护。</li>

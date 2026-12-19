@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
-  "file_count": 112,
-  "tree_sha256": "0fcefe571907a310d2e822d298a2137b33cf147882fe0415a580239f82e35872",
+  "file_count": 116,
+  "tree_sha256": "b83f737b87dd4c80b9b7e3f4ba0694d8cbc67664ec7263ed4194abc1d55be920",
   "files": [
     {
       "path": ".github/workflows/ci.yml",
@@ -10,6 +10,14 @@
     {
       "path": "agent/__init__.py",
       "sha256": "dbf44f11410d4a57e206e3f744b3fbd5780a1da620eda63b6923a54c6475082f"
+    },
+    {
+      "path": "agent/llm_agent.py",
+      "sha256": "71633a5a24923e04015dfba79efbeaebf89eeae7855d41be231e62678609abbd"
+    },
+    {
+      "path": "agent/llm_client.py",
+      "sha256": "ebd2834c775204c1311251efe075a21f4275be3fa14701d96660a063d25606fa"
     },
     {
       "path": "agent/tools.py",
@@ -56,6 +64,10 @@
       "sha256": "8248236d6e9e9b9c1c381e873b3041a734fbcac28ea867c95bf22577db54114f"
     },
     {
+      "path": "bench/bfcl_eval.py",
+      "sha256": "e1bb47591caacbac4e2e735f667340fc6bbfb836b7029c8a0831d7d26bae27f8"
+    },
+    {
       "path": "bench/bird_exec.py",
       "sha256": "75ab551b4af5b91d8dd975688e1f304dd626c3c0a1423528925c39676aa2cf6d"
     },
@@ -93,7 +105,7 @@
     },
     {
       "path": "bench/registry.yaml",
-      "sha256": "f09ada7183ea1be0cb011c1e166f06f2a0c361b8a751cbf9dec140e80bfb787f"
+      "sha256": "6a446228df6150c1ae02996cef62fd8c76bc0f29764eaa7ff78663e473fb4937"
     },
     {
       "path": "bench/semantic_differential.py",
@@ -129,7 +141,7 @@
     },
     {
       "path": "docs/acceptance_report.md",
-      "sha256": "e178ae441df256b876f3c91fd24525a96a06ae305b7d559b3af5d414d7b7608e"
+      "sha256": "e011409b6d5fb6cdf83b438fdd210d8d0cef3a5f2468e3f520f572dbbff57639"
     },
     {
       "path": "docs/data_sources.md",
@@ -137,15 +149,15 @@
     },
     {
       "path": "docs/interview_qa.md",
-      "sha256": "5e4e1c07b867bf4f5afeea07e973df17e49905da566360358e0ab07b504cf2ac"
+      "sha256": "0a7af494c980c99ed3c7ca9816a530e4e3ea0019c7beb77a0d2276e29270ca58"
     },
     {
       "path": "docs/technical_report.md",
-      "sha256": "07035c538905c280cd077924c30c613de2ebf45e5f89e578fb60221487120929"
+      "sha256": "73e864ff6abaa714487e9ed935676c9dfbaf2338874303cd15499f71ce53c750"
     },
     {
       "path": "docs/warehouse_role.md",
-      "sha256": "bdddb6420d26a7f0b9fdaf31a8188da3b4dc1c992d0dc0532a107ad663e953ac"
+      "sha256": "4613fedd181e4f04a812b5c9eadbe778fc611c8d03c782c306ed9bd1296cccb5"
     },
     {
       "path": "infra/env.sh",
@@ -153,7 +165,7 @@
     },
     {
       "path": "infra/VERSIONS.md",
-      "sha256": "ea977931ac29280746696dc6466574f21e2decf2866f822a8659e03664c3bedd"
+      "sha256": "7c709aee3ad87e806c2239b7ef2bcefb69c859f7483554b66bd1f6fea3a31f80"
     },
     {
       "path": "ingest/opendota/cli.py",
@@ -265,7 +277,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "5b473e17306ec26c9c83a3642d0dd4bda3e3a28728bcb19a660362deaee1911c"
+      "sha256": "1c2913ea5aa65cea3750e50bfa1e2ce6db81ac1d7640b9d9631554e49797d05c"
     },
     {
       "path": "scripts/build_metricflow_queries.py",
@@ -313,7 +325,7 @@
     },
     {
       "path": "semantic/compiler.py",
-      "sha256": "eec8142baa2c5ca68b07c3ab7cdab979bfbc6062be53479da844b61c6e741696"
+      "sha256": "729d62c44f6f8bb01c8de98ce19bb4345d9e12fa8288209e357908e5f21e6a32"
     },
     {
       "path": "semantic/consistency.py",
@@ -377,11 +389,11 @@
     },
     {
       "path": "serve/platform/core.py",
-      "sha256": "7ad45bf2c8a3b986971032dd98f1129faa4e5064c693e95e9d61d7083a914d77"
+      "sha256": "74e8843847e5a7fddb9a4d567434e20fd6d4e727936e2ed008053a38004dafa0"
     },
     {
       "path": "serve/platform/page.py",
-      "sha256": "71d998492d35e07544fee9f9d681c3649cbfe2863fe68b2eba8c46fb36d46b9c"
+      "sha256": "4e45e05f01c7837e90684de5a1fd77d61d4e53f124b9e8cb8345aa334f367b49"
     },
     {
       "path": "serve/site/build.py",
@@ -426,6 +438,10 @@
     {
       "path": "tests/test_lineage.py",
       "sha256": "0fa68cc016fd57133467800c238a135ee650329e1ae61039845d2ff7576e4a21"
+    },
+    {
+      "path": "tests/test_llm_agent.py",
+      "sha256": "0d3ca559bcfdeeb93e1b5934c8d0c584bcdf8fb4947cf695235e2fad1c6374a8"
     },
     {
       "path": "tests/test_platform.py",

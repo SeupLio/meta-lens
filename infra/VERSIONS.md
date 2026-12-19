@@ -39,6 +39,13 @@
 - 22 条查询全部执行成功，结果与 `tpch_answers(1.0)` 参考答案逐单元格一致（22/22）。
 - 22 查询总耗时 6.41s，中位 222ms，最大 1,008ms（服务器单机 256 vCPU，内存内执行，不含数据生成）。
 
+## 2.2 真实 LLM Agent 与 BFCL v4 工具调用
+
+- 模型接入：OpenAI 兼容 `/chat/completions`（模型 `step-5`），配置只从环境变量 `ML_LLM_BASE_URL` / `ML_LLM_API_KEY` / `ML_LLM_MODEL` 读取；代码见 `agent/llm_client.py`。
+- Agent：`agent/llm_agent.py` 通过 `list_metrics` / `describe_metric` / `query_metrics` 三个语义层工具完成规划、错误恢复与数字引用校验；演示证据 `runs/llm_agent_demo.json`（5 步，`verified=true`）。
+- 基准：BFCL v4 官方题目与 possible_answer（`bench/data/bfcl/`），判分使用官方 `bfcl-eval 2026.3.23` AST checker；每类前 50 题共 200 题，170/200 = 85.0%（simple_python 84%、multiple 86%、parallel 82%、irrelevance 88%），证据 `runs/bfcl_eval.json`。
+- 边界：本地固定切片复现，不是官方 leaderboard 提交；DABstep / Spider 2.0 / BIRD 端到端榜单未跑。
+
 ## 3. 已解压或配置，但未完成全套验收
 
 | 组件 | 版本 | 当前边界 |
