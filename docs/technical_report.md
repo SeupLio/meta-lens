@@ -222,14 +222,17 @@ P0 修复另外做了变异敏感性检查：重新注入 6 个旧缺陷后，�
 
 验证结果（`runs/lakehouse_ecosystem.json` 与 `runs/fault_recovery.json`，由 `scripts/verify_lakehouse.py`、`scripts/fault_recovery.py` 在服务器采集）：
 
-- **流批对账**：`stream/replay_events.py` 以固定种子写入 50,001 条事件（40 个视频 × 25 个 1 分钟窗口 + 1 条水位推进哨兵），故障恢复后再写入 10,001 条（40 个视频 × 5 个窗口 + 1 条哨兵），共 60,002 条。以 Kafka 事件为唯一事实来源，在批处理侧按 UTC 1 分钟窗口重算，与 Paimon 中 1,200 个已关闭窗口逐行比对：**1,200 行全部一致，0 条不一致，0 个待关闭窗口**；曝光/点击/长播总量分别为 42,423 / 11,583 / 5,994，批流两侧完全相同。
+- **流批对账**：`stream/replay_events.py` 以固定种子写入 50,001 条事件（40 个视频 × 25 个 1 分钟窗口 + 1 条水位推进哨兵），3 次故障恢复后再写入第二批 10,001 条（40 个视频 × 5 个窗口 + 1 条哨兵）与第三批 10,501 条（10,000 正常事件 + 1 条哨兵 + 500 条迟到事件），共 70,503 条。以 Kafka 事件为唯一事实来源，在批处理侧按到达顺序模拟 Flink 事件时间窗口重算，与 Paimon 中 1,400 个已关闭窗口逐行比对：**1,400 行全部一致，0 条不一致，0 个待关闭窗口**；曝光/点击/长播总量分别为 49,498 / 13,558 / 6,944，批流两侧完全相同。
 - **Paimon 读取口径**：不依赖 Paimon 查询引擎，直接用 DuckDB 读取落盘 parquet；按 `_SEQUENCE_NUMBER` 对同一主键取最新版本，并过滤 `_VALUE_KIND` 为删除/更新前镜像的行，复现主键表语义。
-- **故障恢复**：作业 RUNNING 后 `kill -9` TaskManager 进程，Flink 在故障期间产生 1 次失败 checkpoint；重启 TaskManager 后新实例注册（TM id 变化），作业自动从 checkpoint 恢复（`restored=7`），随后写入第二批事件仍能正常聚合，最终对账仍为 0 条不一致。作业配置 `restart-strategy=fixed-delay, attempts=100, delay=2s`。
-- **边界**：单机小样本（6 万事件、1,200 个窗口）验证，不是生产吞吐或 Exactly-once 结论；没有迟到数据侧输出对账，也没有 StarRocks 双湖表性能数据。
+- **迟到侧输出**：第三批在哨兵（`__watermark__`，事件时间 02:05:10）之后写入 500 条事件时间落在 02:00–02:04 的迟到事件。主 Flink SQL 作业按窗口已关闭语义丢弃它们（不计入 Paimon 聚合）；独立迟到侧输出作业（`stream/LateEventSideOutputJob.java`，与主作业消费同一主题、同样的 5 秒 out-of-orderness 与 1 分钟滚动窗口，`sideOutputLateData` → JSONL）捕获到 **500 条，与批处理侧按到达顺序模拟出的迟到事件集合逐条一致（500/500，0 条不一致）**。
+- **故障恢复**：连续注入 3 次 TaskManager 故障（`kill -9`）。每次故障后新 TaskManager 注册，主作业与迟到侧输出作业都自动从 checkpoint 恢复（两个作业 `restored` 各 +1，共 3 次；作业配置 `restart-strategy=fixed-delay, attempts=100, delay=2s`）；恢复后再写入第二、三批事件，最终对账仍 0 条不一致、迟到侧输出仍 500/500。第 1、3 次故障采样到 `RUNNING → RESTARTING → RUNNING` 状态迁移，第 2 次因 JobManager 在恢复窗口内未及时响应状态查询，仅记录到恢复后 `RUNNING`（但新 TaskManager ID 与 restored 计数证明发生了恢复）。
+- **边界**：单机小样本（7 万事件、1,400 个窗口）验证，不是生产吞吐或 Exactly-once 形式化结论；没有 StarRocks 双湖表性能数据。
 
 **踩坑记录**：
 
-1. Flink 默认 `child-first` classloader，Paimon 读不到 `$FLINK_HOME/lib` 的 Hadoop 客户端类，报 `NoClassDefFoundError: org/apache/hadoop/conf/Configuration`，改为 `parent-first` 后解决。
+1. **迟到判定的水位时序**：哨兵与 500 条迟到事件连续写入时，Flink 周期性 watermark（默认 200ms 发射一次）还没来得及推进，窗口算子先看到了迟到事件，500 条中有 297 条被主作业当作准时事件计入 Paimon（02:02–02:04 窗口多计、02:00–02:01 正常丢弃）。修法是回放侧在哨兵与迟到事件之间留 5 秒间隔让 watermark 先关闭窗口，并把迟到检测作业的 watermark 发射间隔调小；这本身是流处理里“水位滞后于记录”的真实语义细节。
+2. **作业提交幂等检查**：`start_late_detector.sh` 最初用 `grep` 判断作业是否已提交，会把已取消的历史作业也算进去导致误跳过，改为解析 `/jobs/overview` 只认 `state=RUNNING`。
+3. Flink 默认 `child-first` classloader，Paimon 读不到 `$FLINK_HOME/lib` 的 Hadoop 客户端类，报 `NoClassDefFoundError: org/apache/hadoop/conf/Configuration`，改为 `parent-first` 后解决。
 2. Paimon 建表需要先 `CREATE DATABASE`，且 bucket 表必须定义主键或 `bucket-key`；主键最初只含 `(dt, video_id)`，同一天多个 1 分钟窗口会互相覆盖，改为 `(dt, window_start, video_id)`。
 3. Kafka 主题最初为 2 分区，窗口算子取各分区 watermark 的最小值；哨兵只写入其中一个分区时，最后一个窗口一直不关闭（1,000 个预期窗口只落盘 960 个）。改为单分区后 watermark 全局推进，窗口关闭时机可预期。
 4. 读取 Paimon parquet 时 Flink 可能正在写新文件，DuckDB 报 `too small to be a Parquet file`；校验脚本跳过过小文件并对解析失败重试。
@@ -294,7 +297,7 @@ P0 修复另外做了变异敏感性检查：重新注入 6 个旧缺陷后，�
 ### 7.2 系统与工程
 
 - 没有 Airflow 端到端调度、Marquez 任务级血缘、Superset/Tableau 看板。
-- 没有 Flink/Kafka/Paimon/StarRocks 部署，也没有流批对账、TaskManager 故障恢复、Exactly-once 证据。
+- 没有 StarRocks 部署，也没有 Exactly-once 端到端形式化证明（流批对账、迟到侧输出与多次故障恢复已完成）。
 - Spark 五策略 Join 实验已跑并归档，但只是单机 `local[48]`、254 万行规模的三轮实验，不是分布式集群或 TPC-DS 性能结论；小文件治理前后对比仍缺失。
 - 展示页中的 RCA 分解是观察性前后期对比，不是因果效应。
 - 受控分析工作流展示报告已通过引用校验；但只有固定问题闭环，仍缺 10 题端到端验收与公开基准，也没有真实 LLM 规划与错误恢复。
@@ -307,7 +310,7 @@ P0 修复另外做了变异敏感性检查：重新注入 6 个旧缺陷后，�
 3. 在有资源环境跑 TPC-DS，先校验结果再报告性能。
 4. 获取 TSB-AD、Squeeze、Raha/Baran、mpdta 官方数据并运行 T2。
 5. 部署调度与血缘平台，完成 Airflow/Marquez 验收。
-6. 流式生态已完成流批对账与 TaskManager 故障恢复，下一步补迟到数据侧输出与 StarRocks 双湖表；真实 LLM Agent 与 BFCL v4 已完成，下一步推进 DABstep / Spider 2.0 / BIRD 端到端榜单与 GPU 训练。
+6. 流式生态已完成流批对账、迟到侧输出与 3 次故障恢复，下一步只剩 StarRocks 双湖表；真实 LLM Agent 与 BFCL v4 已完成，下一步推进 DABstep / Spider 2.0 / BIRD 端到端榜单与 GPU 训练。
 
 ## 8. 结论
 

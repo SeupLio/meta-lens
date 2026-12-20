@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
-  "file_count": 116,
-  "tree_sha256": "88e98c18e33a60eb58ad21b3a44be52cf1bca81428f9a83ab737cb5a7bc36adb",
+  "file_count": 118,
+  "tree_sha256": "dd0d7965b32d589ca5321b4e9404ea6eed4b42fa75cb5f3c57db8b8d6751443f",
   "files": [
     {
       "path": ".github/workflows/ci.yml",
@@ -105,7 +105,7 @@
     },
     {
       "path": "bench/registry.yaml",
-      "sha256": "6a446228df6150c1ae02996cef62fd8c76bc0f29764eaa7ff78663e473fb4937"
+      "sha256": "18acbc532752a3e1fad5b4887135c1a99264d9255849f3c622fd0746b9c47842"
     },
     {
       "path": "bench/semantic_differential.py",
@@ -141,7 +141,7 @@
     },
     {
       "path": "docs/acceptance_report.md",
-      "sha256": "e011409b6d5fb6cdf83b438fdd210d8d0cef3a5f2468e3f520f572dbbff57639"
+      "sha256": "defd8b5ad80dcb5ac452d9e38e7af7b98ca1370350d05b0c15c2f2e3de77063e"
     },
     {
       "path": "docs/data_sources.md",
@@ -149,15 +149,15 @@
     },
     {
       "path": "docs/interview_qa.md",
-      "sha256": "0a7af494c980c99ed3c7ca9816a530e4e3ea0019c7beb77a0d2276e29270ca58"
+      "sha256": "c222502ddb203ff324c48d8060985a27ff9d6edb68e7c97aaa54ce4a702258e3"
     },
     {
       "path": "docs/technical_report.md",
-      "sha256": "e7d7d801b2ca5c278f47f1e03a6225c2c6abbf4c161cb233c609e3c07d4afe37"
+      "sha256": "3e84e3059906550b0f8e345bc3c9942b4952510e609f510a99a10bf99033de73"
     },
     {
       "path": "docs/warehouse_role.md",
-      "sha256": "f01e2d4080e4731839c84e71dc2ef3bc99b339c2cbfbbc55d3265d6b6dc520d3"
+      "sha256": "229b193bc176fe542b240ca6c3d15c5c87720c9aacbe33102017d3d307261e94"
     },
     {
       "path": "infra/env.sh",
@@ -165,7 +165,7 @@
     },
     {
       "path": "infra/VERSIONS.md",
-      "sha256": "7c709aee3ad87e806c2239b7ef2bcefb69c859f7483554b66bd1f6fea3a31f80"
+      "sha256": "bfee0322847a739f3cca9843f96db6296e343ddf541d741b840a9ee47d2a6d88"
     },
     {
       "path": "ingest/opendota/cli.py",
@@ -277,7 +277,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "a985c98974e3ada5eb35c68982d8993868cc42fbfc799e818f41655b19d9a836"
+      "sha256": "28cd03ca5666c29357c42aa4307443077ff00bfd942ece8edd912eaff93f210a"
     },
     {
       "path": "scripts/build_metricflow_queries.py",
@@ -289,7 +289,7 @@
     },
     {
       "path": "scripts/fault_recovery.py",
-      "sha256": "a97aa2df6aff04f4c85a53f34bfd219e0d809ecf96fcd872f304eaa605bc7172"
+      "sha256": "4dff66c97e5af78bf14591e9889bfd8922927df968ed900d6ab2d4c04ea32141"
     },
     {
       "path": "scripts/freeze_code.py",
@@ -317,7 +317,7 @@
     },
     {
       "path": "scripts/verify_lakehouse.py",
-      "sha256": "84627447ae2595abbd77d474263381306a69f670e455c53e075025092cc06b86"
+      "sha256": "795b70bd06c268a3377ccabe8dfc4d1b02f6a68e3d8fb94dc75c529ed4432196"
     },
     {
       "path": "semantic/cli.py",
@@ -389,11 +389,11 @@
     },
     {
       "path": "serve/platform/core.py",
-      "sha256": "74e8843847e5a7fddb9a4d567434e20fd6d4e727936e2ed008053a38004dafa0"
+      "sha256": "e51684099a1cdbb2c0be37b03c0671ac23dbcb46ff26fd7c445745bff4399d0f"
     },
     {
       "path": "serve/platform/page.py",
-      "sha256": "4e45e05f01c7837e90684de5a1fd77d61d4e53f124b9e8cb8345aa334f367b49"
+      "sha256": "2715d9c2781da8e5ff70f10106e5fa177549a38e74cc9ec8282044ec05e3effc"
     },
     {
       "path": "serve/site/build.py",
@@ -405,11 +405,15 @@
     },
     {
       "path": "stream/replay_events.py",
-      "sha256": "ed5e7a084c0f12c798e99abd3d793cf5b711af6b7c0d7defca79f4399999ac0c"
+      "sha256": "238bcef61f0e0d598a45c5b616053e7fa2a5a95296ed6019644a5ad2e33274bc"
     },
     {
       "path": "stream/start_lakehouse.sh",
-      "sha256": "2513b053b1b08e78591b401fcfe5982983c4a389b32b65e85c7c999d8fbe5d2b"
+      "sha256": "37498b20d3408f6f46ca351c62c7661d1101cbe42d9e43e6043f6794ea3315b2"
+    },
+    {
+      "path": "stream/start_late_detector.sh",
+      "sha256": "49aa8aa3d5e68ffecbd918cc42affb90363ebd51892008b1f7a855ca794f4de3"
     },
     {
       "path": "tests/test_agent.py",
@@ -450,6 +454,10 @@
     {
       "path": "tests/test_quality.py",
       "sha256": "08f2a30ef54c2de4ebf75398b958eae5e6bbff2e3d47252fb2d426ee4cf58131"
+    },
+    {
+      "path": "tests/test_streaming_late.py",
+      "sha256": "0cab5daf37ce65ac66944d85d61d4b8fe8ea93da3069f153eb28e9da7b0fa87f"
     },
     {
       "path": "tests/test_training_reward.py",

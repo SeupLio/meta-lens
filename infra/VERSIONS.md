@@ -27,9 +27,10 @@
 证据：`runs/lakehouse_ecosystem.json`、`runs/fault_recovery.json`（由 `scripts/verify_lakehouse.py`、`scripts/fault_recovery.py` 在服务器采集）。
 
 - 链路：Kafka（KRaft，单分区 `meta_lens_events`）→ Flink SQL（UTC 1 分钟滚动窗口聚合，`stream/flink_kafka_to_paimon.sql`）→ Paimon 主键表 `meta_lens.dws_video_stream_minute`（按 `dt` 分区，主键 `(dt, window_start, video_id)`）。
-- 流批对账：确定性回放 60,002 条事件（40 个视频 × 30 个窗口 + 2 条水位哨兵），批处理侧从 Kafka 原始事件重算，与 Paimon 落盘结果逐行比对：1,200 个已关闭窗口 / 1,200 行全部一致，0 条不一致。
-- 故障恢复：`kill -9` TaskManager 后，新实例注册、作业从 checkpoint 恢复（`restored=7`），恢复后第二批 10,001 条事件仍正常聚合且对账 0 不一致。
-- 启动：`source infra/env.sh && bash stream/start_lakehouse.sh`；回放：`python stream/replay_events.py --produce ...`；验证：`.venv/bin/python scripts/verify_lakehouse.py`；故障实验：`.venv/bin/python scripts/fault_recovery.py`。
+- 流批对账：确定性回放 70,503 条事件（40 个视频 × 35 个窗口 + 3 条水位哨兵 + 500 条迟到事件），批处理侧从 Kafka 原始事件按到达顺序重算，与 Paimon 落盘结果逐行比对：1,400 个已关闭窗口 / 1,400 行全部一致，0 条不一致。
+- 迟到侧输出：独立 Flink 作业 `stream/LateEventSideOutputJob.java` 用 `sideOutputLateData` 捕获哨兵之后的 500 条过期事件，写入 `data/stream/late_events.jsonl`，与批处理模拟逐条一致（500/500）。
+- 故障恢复：连续 3 次 `kill -9` TaskManager，每次新实例注册，主作业与迟到作业均从 checkpoint 恢复（`restored` 各 +1），恢复后第二、三批事件仍正常聚合且对账 0 不一致。
+- 启动：`source infra/env.sh && bash stream/start_lakehouse.sh`（需 `taskmanager.numberOfTaskSlots: 2`，再 `bash stream/start_late_detector.sh`）；回放：`python stream/replay_events.py --produce ...`；验证：`.venv/bin/python scripts/verify_lakehouse.py`；故障实验：`.venv/bin/python scripts/fault_recovery.py --faults 3`。
 
 ## 2.1 TPC-H SF1（公开基准）
 

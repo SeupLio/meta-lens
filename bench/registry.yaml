@@ -27,10 +27,10 @@ benchmarks:
     tier: T2
     module: streaming
     status: completed
-    scope: single-node Kafka 3.9.1 KRaft -> Flink 1.20.6 SQL -> Paimon 0.9.0; 60,002 events, 40 videos, 30 one-minute windows
+    scope: single-node Kafka 3.9.1 KRaft -> Flink 1.20.6 SQL -> Paimon 0.9.0; 70,503 events, 40 videos, 35 one-minute windows, 500 late events side-output, 3 TaskManager kill -9 faults
     source: https://paimon.apache.org/
     protocol: replay deterministic events; recompute expected aggregates from Kafka in batch; compare per (window, video)
-    metrics: [closed_windows, paimon_rows, mismatch_count, restored_checkpoints]
+    metrics: [closed_windows, paimon_rows, mismatch_count, late_expected, late_side_output, late_mismatch_count, faults_recovered, restored_checkpoints]
     resources: [kafka, flink, paimon]
     evidence: runs/lakehouse_ecosystem.json
   tpcds:

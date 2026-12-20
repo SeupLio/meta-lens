@@ -755,7 +755,10 @@ function renderLakehouse(lake, fault){
   const totals = cons.paimon_totals || res.totals || {};
   const faultRec = (fault && fault.recovery) || {};
   const faultAfter = (fault && fault.after) || {};
-  const faultLine = fault ? '<li>故障恢复：TaskManager 强杀后新实例注册，checkpoint 恢复 '+(faultRec.checkpoints_after?fmtInt(faultRec.checkpoints_after.restored):'0')+' 次，恢复后不一致 '+fmtInt(faultAfter.mismatch_count)+'</li>' : '';
+  const lateLine = cons.late_expected != null ? '<li>迟到侧输出：'+fmtInt(cons.late_side_output)+' / '+fmtInt(cons.late_expected)+' 条一致（Flink sideOutputLateData）</li>' : '';
+  const faultCount = fault && fault.fault_count ? fault.fault_count : 1;
+  const faultRecovered = fault && fault.faults_recovered != null ? fault.faults_recovered : (faultRec && faultRec.restored_from_checkpoint ? faultCount : 0);
+  const faultLine = fault ? '<li>故障恢复：TaskManager 强杀 '+fmtInt(faultRecovered)+'/'+fmtInt(faultCount)+' 次恢复，restored checkpoint '+fmtInt(faultRec.checkpoints_after?faultRec.checkpoints_after.restored:0)+' 次，恢复后不一致 '+fmtInt(faultAfter.mismatch_count)+'</li>' : '';
   root.innerHTML =
     '<div class="panel-head"><div><h3>流式湖仓生态</h3><div class="panel-sub">Kafka（KRaft）→ Flink SQL 1 分钟滚动窗口 → Paimon 主键表 · 批流对账 '+fmtInt(cons.closed_windows)+' 窗口</div></div><span class="status-pill '+(ok?'ok':'warn')+'">'+(ok?'RUNNING · 一致':'待核')+'</span></div>'+
     '<div class="perf-cards">'+
@@ -776,6 +779,7 @@ function renderLakehouse(lake, fault){
           '<li>不一致项：'+fmtInt(mismatchCount)+'</li>'+
           '<li>待关闭窗口：'+esc((cons.pending_windows||[]).join('、')||'无')+'</li>'+
           '<li>批流总量：曝光 '+fmtInt(totals.impressions)+' · 点击 '+fmtInt(totals.clicks)+' · 长播 '+fmtInt(totals.long_views)+'</li>'+
+          lateLine+
           faultLine+
         '</ul>'+
       '</div>'+

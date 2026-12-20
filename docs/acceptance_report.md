@@ -25,7 +25,7 @@
 | G-M0 数据可行性与版本组合 | 部分 | 两个真实数据域已采集并实测规模；数据来源与版本文档、批处理冒烟脚本存在 | 无 1% 抽样归档；四链路湖仓冒烟未通过 |
 | G-M1 采集、清洗、埋点 | 部分 | 游标采集、去重、隔离、业务约束对账已实现 | 无 kill 续传/限速实测报告、500 条人工核验、埋点 schema 文档、回放器 |
 | G-M2 批处理数仓 | 部分 | 全量批处理、DWS 三路径对账、5/5 契约阻断、五策略 Join 三轮实验 | 无 Airflow、Marquez；小文件治理报告缺失 |
-| G-M3 流处理与湖表对比 | 部分 | Kafka → Flink → Paimon 流式管道已跑通：6 万事件、1,200 个 1 分钟窗口流批对账 0 不一致；TaskManager 强杀后从 checkpoint 恢复并继续聚合 | 无迟到数据侧输出、无 StarRocks 双湖表性能数据 |
+| G-M3 流处理与湖表对比 | 部分 | Kafka → Flink → Paimon：70,503 事件、1,400 个 1 分钟窗口流批对账 0 不一致；500 条迟到事件侧输出 500/500 一致；连续 3 次强杀 TaskManager 全部从 checkpoint 恢复 | 无 StarRocks 双湖表性能数据 |
 | G-M4 语义层与指标平台 | 部分 | 50 个手写黄金用例定义、防扇出/去重保护、5 项三路径差值 0、72 张卡、35 项蜕变、929 条编译执行、MetricFlow 样本级 107/107 一致 | 无 StarRocks 实测；无生产全量 MetricFlow 差分；无 Superset/Tableau |
 | G-M5 血缘与分析专题 | 部分 | 列级血缘、影响分析、5 个扰动案例、比率恒等式与 DID 实现 | 无全项目 SQL 覆盖率报告、200 次 DID 模拟、20 场景人工核验、版本因果专题 |
 | G-M6 Data Agent | 部分 | 白名单、query_id 账本、数字引用校验器、真实服务层报告生成；真实 LLM 工具调用 Agent（规划/错误恢复/引用校验）；BFCL v4 200 题 170/200（85.0%，官方 ast_checker 判分） | 无 Helmsman replay、10 题闭环、DABstep/Spider 2.0/BIRD 端到端榜单 |
@@ -103,8 +103,9 @@
 ### 已部署并跑通（单机）
 
 - **Kafka → Flink → Paimon 流式管道已在服务器部署并跑通**：Kafka 3.9.1 KRaft 单节点、单分区主题 `meta_lens_events`；Flink 1.20.6 standalone 集群；Paimon 0.9.0 主键表 `meta_lens.dws_video_stream_minute`（按 `dt` 分区，主键 `(dt, window_start, video_id)`，UTC 1 分钟滚动窗口）。
-- **流批对账**：`stream/replay_events.py` 确定性回放两批事件（50,001 + 10,001 = 60,002 条，40 个视频 × 30 个窗口 + 2 条水位哨兵）。批处理侧从 Kafka 原始事件重算，与 Paimon 落盘结果逐行比对：**1,200 个已关闭窗口 / 1,200 行全部一致，0 条不一致，0 个待关闭窗口**；曝光 42,423 / 点击 11,583 / 长播 5,994，批流总量完全相同。证据：`runs/lakehouse_ecosystem.json`（`scripts/verify_lakehouse.py` 采集）。
-- **故障恢复**：`kill -9` TaskManager 后作业产生 1 次失败 checkpoint，重启 TaskManager 后新实例注册，作业自动从 checkpoint 恢复（`restored=7`）并继续处理第二批 10,001 条事件，最终对账仍为 0 条不一致。证据：`runs/fault_recovery.json`（`scripts/fault_recovery.py` 采集）。
+- **流批对账**：`stream/replay_events.py` 确定性回放三批事件（50,001 + 10,001 + 10,501 = 70,503 条，40 个视频 × 35 个窗口 + 3 条水位哨兵 + 500 条迟到事件）。批处理侧从 Kafka 原始事件按到达顺序重算，与 Paimon 落盘结果逐行比对：**1,400 个已关闭窗口 / 1,400 行全部一致，0 条不一致，0 个待关闭窗口**；曝光 49,498 / 点击 13,558 / 长播 6,944，批流总量完全相同。证据：`runs/lakehouse_ecosystem.json`（`scripts/verify_lakehouse.py` 采集）。
+- **迟到侧输出**：第三批在哨兵之后写入 500 条事件时间已过期的事件；主作业丢弃、独立 Flink 侧输出作业（`stream/LateEventSideOutputJob.java`）捕获并写入 JSONL，与批处理侧模拟结果逐条一致（**500/500，0 条不一致**）。
+- **多次故障恢复**：连续 3 次 `kill -9` TaskManager，每次新实例注册，主作业与迟到作业均从 checkpoint 恢复（`restored` 各 +1，共 3 次），恢复后继续处理第二、三批事件，最终对账 0 不一致、迟到侧输出 500/500。证据：`runs/fault_recovery.json`（`scripts/fault_recovery.py` 采集）。
 - 一键启动脚本：`source infra/env.sh && bash stream/start_lakehouse.sh`；SQL：`stream/flink_kafka_to_paimon.sql`；回放：`stream/replay_events.py`。
 
 ### 已有但不算完成
@@ -114,13 +115,12 @@
 
 ### 未完成
 
-- 无迟到数据（allowed lateness / side output）流批对账。
 - 没有 StarRocks 同时查询 Iceberg/Paimon 外部表证据。
 - 没有 Iceberg vs Paimon 吞吐、upsert、点查、聚合、文件数与 compaction 报告。
 - 没有物化视图前后 p50/p95。
 - 流式链路是单机小样本验证，不是生产吞吐或 Exactly-once 结论。
 
-**判定：部分完成。** 流式生态已部署并跑通，但流批对账、故障恢复、StarRocks 双湖表与性能对比仍缺失。
+**判定：部分完成。** 流批对账、迟到侧输出与 3 次故障恢复均已完成；StarRocks 双湖表与性能对比仍缺失。
 
 ## 7. G-M4：语义层与指标平台
 
@@ -273,8 +273,8 @@
 - Marquez 任务级血缘：未实现、未部署。
 - Superset 游戏/视频看板：未实现；Tableau Public：无作品。
 - Steam 数据：未使用；MovieLens：未使用。
-- Kafka → Flink → Paimon 流式生态：已部署并跑通（单机：60,002 事件、1,200 个窗口流批对账 0 不一致，TaskManager 强杀后可恢复）；StarRocks 未部署。
-- 迟到数据侧输出对账：未做；Exactly-once 端到端语义未做形式化验证。
+- Kafka → Flink → Paimon 流式生态：已部署并跑通（单机：70,503 事件、1,400 个窗口流批对账 0 不一致、迟到侧输出 500/500、3 次 TaskManager 强杀恢复）；StarRocks 未部署。
+- Exactly-once 端到端语义未做形式化验证。
 - TPC-H SF1：22/22 答案一致；MetricFlow 生产全量差分：未跑，归档样本级真实参照已完成。
 - TPC-DS、Nexmark、TSB-AD、Squeeze、R did 真实参照：未跑。
 - BFCL v4 工具调用：200 题本地复现 170/200（85.0%）；DABstep/Spider 2.0/BIRD 端到端公开成绩：未产生。
@@ -287,6 +287,6 @@
 1. **先补证据**：归档原始数据说明、run card、测试输出、数据哈希与代码版本。
 2. **修 Agent 闭环**：让展示报告通过 `verify_report`，保留失败与修复记录。
 3. **补 G-M0/G-M1**：数据源表、版本兼容说明、两域 1% 抽样、续传/限速/人工核验。
-4. **补 G-M2/G-M3**：部署 Airflow/Marquez，完成小文件治理报告；流式生态已完成流批对账与故障恢复，下一步补迟到数据侧输出与 StarRocks 双湖表。
+4. **补 G-M2/G-M3**：部署 Airflow/Marquez，完成小文件治理报告；流式生态已完成流批对账、迟到侧输出与多次故障恢复，下一步只剩 StarRocks 双湖表。
 5. **补 G-M4/G-M5**：MetricFlow 真实差分、StarRocks 执行、公开血缘真值、DID 200 次模拟与人工核验。
 6. **推进 T1 Agent 与 GPU 训练**：BFCL v4 工具调用已完成本地 200 题复现（85.0%）；下一步按官方协议跑 DABstep / Spider 2.0 / BIRD 端到端榜单，并估算 GPU 训练成本。

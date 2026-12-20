@@ -1,6 +1,7 @@
-........................................................................ [ 48%]
-........................................................................ [ 96%]
-.....                                                                    [100%]
+........................................................................ [ 47%]
+........................................................................ [ 95%]
+.......                                                                  [100%][safe-delete][SAFE_DELETE_FAIL_CLOSED] {"target": "\\\\?\\C:\\Users\\10718\\AppData\\Local\\Temp\\pytest-of-10718\\garbage-170a544d-2b49-4032-b057-bcbcb16c8f67", "reason": "trash-failed", "detail": "[Errno 53] 找不到网络路径。: '\\\\\\\\?\\\\C:\\\\Users\\\\10718\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-10718\\\\garbage-170a544d-2b49-4032-b057-bcbcb16c8f67'"}
+
 ============================== warnings summary ===============================
 C:\Python313\Lib\site-packages\anyio\pytest_plugin.py:14
   C:\Python313\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
@@ -10,4 +11,4 @@ C:\Python313\Lib\site-packages\anyio\pytest_plugin.py:14
     from _pytest.python import CallSpec2
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-149 passed, 1 warning in 15.73s
+151 passed, 1 warning in 30.17s

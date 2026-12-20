@@ -338,6 +338,7 @@ def collect_evidence() -> list[dict[str, Any]]:
                 f"KRaft 主题 {'在线' if kafka.get('topic_present') else '缺失'} · "
                 f"Flink 作业 {job.get('state', '未知')} · "
                 f"批流对账 {cons.get('closed_windows', 0)} 窗口 / 不一致 {cons.get('mismatch_count', 0)} · "
+                f"迟到侧输出 {cons.get('late_side_output', 0)}/{cons.get('late_expected', 0)} · "
                 f"checkpoint {job.get('checkpoints_completed')} 次"
             ),
             "source": "runs/lakehouse_ecosystem.json",
@@ -349,13 +350,18 @@ def collect_evidence() -> list[dict[str, Any]]:
         rec = fault.get("recovery", {})
         after = fault.get("after", {})
         restored = (rec.get("checkpoints_after") or {}).get("restored", 0)
+        fault_count = int(fault.get("fault_count") or rec.get("faults_injected") or 1)
+        fault_recovered = int(fault.get("faults_recovered") or (fault_count if rec.get("restored_from_checkpoint") else 0))
+        late_ok = after.get("late_ok", True)
         items.append({
             "id": "fault_recovery",
             "label": "Flink 故障恢复",
-            "value": f"TaskManager 强杀 · checkpoint 恢复 {restored} 次",
+            "value": f"TaskManager 强杀 {fault_recovered}/{fault_count} 次恢复",
             "detail": (
-                f"新 TaskManager 注册 · 恢复后 {after.get('kafka_events', 0)} 事件 / "
-                f"{after.get('paimon_rows', 0)} 行 · 不一致 {after.get('mismatch_count', 0)}"
+                f"新 TaskManager 注册 · restored checkpoint {restored} 次 · 恢复后 {after.get('kafka_events', 0)} 事件 / "
+                f"{after.get('paimon_rows', 0)} 行 · 不一致 {after.get('mismatch_count', 0)} · "
+                f"迟到侧输出 {after.get('late_side_output', 0)}/{after.get('late_expected', 0)} "
+                f"{'一致' if late_ok else '待核'}"
             ),
             "source": "runs/fault_recovery.json",
             "tone": "ok" if fault.get("ok") else "warn",
@@ -484,7 +490,7 @@ def collect_meta(db_path: Path = SAMPLE_DB) -> dict[str, Any]:
             "演示平台运行在归档双域样本上，不代表生产全量规模性能。",
             "语义查询只接受 MetricQL，不开放任意 SQL；执行引擎为 DuckDB。",
             "确定性受控分析工作流不调用 LLM；真实 LLM Agent 在 agent/llm_agent.py 中通过 OpenAI 兼容接口调用语义层工具，BFCL v4 200 题工具调用 170/200（85.0%）。",
-            "流式生态（Kafka → Flink → Paimon）已在服务器单机部署并跑通：6 万事件、1,200 个 1 分钟窗口与批处理逐行一致，TaskManager 强杀后可从 checkpoint 恢复；TPC-H SF1 22/22 答案一致；DABstep / Spider 2.0 / BIRD 数据 Agent 榜单、Airflow、Marquez、StarRocks 与 GPU 训练尚未部署或运行。",
+            "流式生态（Kafka → Flink → Paimon）已在服务器单机部署并跑通：70,503 条事件、1,400 个 1 分钟窗口与批处理逐行一致，500 条迟到事件侧输出 500/500 一致，连续 3 次强杀 TaskManager 均从 checkpoint 恢复；TPC-H SF1 22/22 答案一致；DABstep / Spider 2.0 / BIRD 数据 Agent 榜单、Airflow、Marquez、StarRocks 与 GPU 训练尚未部署或运行。",
             "Spark 性能实验来自服务器 2,536,810 行真实玩家对局明细，非本地样本。",
         ],
     }

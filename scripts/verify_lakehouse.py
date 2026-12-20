@@ -22,6 +22,7 @@ import os
 import subprocess
 import time
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 import duckdb
@@ -149,9 +150,15 @@ def _load_paimon() -> tuple[int, dict[tuple[str, str, str], dict]]:
     return len(files), merged
 
 
-def batch_recompute(events: list[dict]) -> tuple[dict, dict, int]:
-    """批处理侧重算：按 UTC 1 分钟滚动窗口聚合，返回 (已关闭窗口, 未关闭窗口, watermark_ms)。"""
+def batch_recompute(events: list[dict]) -> tuple[dict, dict, int, list[dict]]:
+    """按到达顺序模拟 Flink 事件时间窗口，返回 (已关闭窗口, 未关闭窗口, watermark_ms, 迟到事件)。
+
+    Flink 的窗口在 watermark 越过窗口结束时间后关闭；之后到达的同窗口事件被丢弃
+    （本项目的侧输出作业会把它们写到迟到事件文件）。因此批处理侧重算必须按 Kafka
+    到达顺序维护 watermark，不能直接用全局最大事件时间把迟到事件也算进窗口。
+    """
     grouped: dict[tuple[str, str, str], dict] = {}
+    late_expected: list[dict] = []
     max_event_ms = 0
     for e in events:
         try:
@@ -159,11 +166,26 @@ def batch_recompute(events: list[dict]) -> tuple[dict, dict, int]:
             video_id = str(e["video_id"])
         except (KeyError, TypeError, ValueError):
             continue
-        max_event_ms = max(max_event_ms, event_ms)
+        prev_max = max_event_ms
+        watermark_before = prev_max - WATERMARK_DELAY_MS if prev_max else 0
+        start_ms = (event_ms // WINDOW_MS) * WINDOW_MS
+        window_end_ms = start_ms + WINDOW_MS
         if video_id == "__watermark__":
             # 水位推进哨兵只用于推进 watermark，不参与业务聚合
+            max_event_ms = max(prev_max, event_ms)
             continue
-        start_ms = (event_ms // WINDOW_MS) * WINDOW_MS
+        if watermark_before and window_end_ms <= watermark_before:
+            start_dt = dt.datetime.fromtimestamp(start_ms / 1000, tz=dt.UTC)
+            late_expected.append({
+                "video_id": video_id,
+                "user_id": str(e.get("user_id", "")),
+                "tab": e.get("tab"),
+                "event_type": str(e.get("event_type", "")),
+                "event_time": event_ms,
+                "window_start": start_dt.strftime("%Y-%m-%d %H:%M"),
+            })
+            continue
+        max_event_ms = max(prev_max, event_ms)
         start_dt = dt.datetime.fromtimestamp(start_ms / 1000, tz=dt.UTC)
         key = (start_dt.strftime("%Y-%m-%d"), start_dt.strftime("%Y-%m-%d %H:%M"), video_id)
         cell = grouped.setdefault(key, {"impressions": 0, "clicks": 0, "long_views": 0})
@@ -184,7 +206,39 @@ def batch_recompute(events: list[dict]) -> tuple[dict, dict, int]:
             closed[key] = cell
         else:
             pending[key] = cell
-    return closed, pending, watermark_ms
+    return closed, pending, watermark_ms, late_expected
+
+
+def _late_signature(row: dict) -> tuple:
+    return (
+        str(row.get("video_id", "")),
+        str(row.get("user_id", "")),
+        int(row.get("tab")) if row.get("tab") is not None else None,
+        str(row.get("event_type", "")),
+        int(row.get("event_time", 0)),
+    )
+
+
+def _load_late_side_output() -> tuple[list[dict], int]:
+    path = ROOT / "data" / "stream" / "late_events.jsonl"
+    if not path.exists():
+        return [], 0
+    rows: list[dict] = []
+    bad = 0
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            bad += 1
+            continue
+        if isinstance(obj, dict):
+            rows.append(obj)
+        else:
+            bad += 1
+    return rows, bad
 
 
 def collect() -> dict:
@@ -256,6 +310,28 @@ def collect() -> dict:
             "checkpoints_restored": counts.get("restored"),
         }
     out["pipeline"]["flink_job"] = job_info
+    late_jobs = [
+        j for j in jobs
+        if "late" in j.get("name", "").lower() and j.get("state") == "RUNNING"
+    ] or [
+        j for j in jobs
+        if "late" in j.get("name", "").lower()
+    ]
+    if late_jobs:
+        lj = late_jobs[0]
+        try:
+            lj_cp = _get(f"http://127.0.0.1:8081/jobs/{lj['jid']}/checkpoints").get("counts", {})
+        except Exception:  # noqa: BLE001
+            lj_cp = {}
+        out["pipeline"]["late_detector_job"] = {
+            "jid": lj["jid"],
+            "name": lj["name"],
+            "state": lj["state"],
+            "checkpoints_completed": lj_cp.get("completed"),
+            "checkpoints_restored": lj_cp.get("restored"),
+        }
+    else:
+        out["pipeline"]["late_detector_job"] = None
 
     # ---- Paimon ----
     parquet_files, actual = _load_paimon()
@@ -284,9 +360,9 @@ def collect() -> dict:
         "totals": actual_totals,
     }
 
-    # ---- 流批对账：Kafka 事件重算 vs Paimon 聚合 ----
+    # ---- 流批对账：Kafka 事件重算 vs Paimon 聚合（含迟到侧输出核对） ----
     events = _read_kafka_events()
-    expected_closed, expected_pending, watermark_ms = batch_recompute(events)
+    expected_closed, expected_pending, watermark_ms, late_expected = batch_recompute(events)
     mismatches = []
     for key, exp in expected_closed.items():
         got = actual.get(key)
@@ -311,6 +387,13 @@ def collect() -> dict:
         name: sum(cell[name] for cell in expected_closed.values())
         for name in ("impressions", "clicks", "long_views")
     }
+    late_actual, late_bad_lines = _load_late_side_output()
+    exp_counter = Counter(_late_signature(r) for r in late_expected)
+    act_counter = Counter(_late_signature(r) for r in late_actual)
+    missing = exp_counter - act_counter
+    extra = act_counter - exp_counter
+    late_mismatch_count = sum(missing.values()) + sum(extra.values())
+    late_ok = late_mismatch_count == 0 and late_bad_lines == 0
     out["consistency"] = {
         "kafka_events": len(events),
         "watermark_time": dt.datetime.fromtimestamp(watermark_ms / 1000, tz=dt.UTC).isoformat()
@@ -324,7 +407,14 @@ def collect() -> dict:
         "mismatches": mismatches[:50],
         "mismatch_count": len(mismatches),
         "pending_windows": pending_labels[:20],
-        "ok": len(mismatches) == 0 and len(expected_closed) > 0 and len(actual) > 0,
+        "late_expected": len(late_expected),
+        "late_side_output": len(late_actual),
+        "late_bad_lines": late_bad_lines,
+        "late_mismatch_count": late_mismatch_count,
+        "late_missing_sample": [list(k) for k in list(missing.keys())[:5]],
+        "late_extra_sample": [list(k) for k in list(extra.keys())[:5]],
+        "late_ok": late_ok,
+        "ok": len(mismatches) == 0 and len(expected_closed) > 0 and len(actual) > 0 and late_ok,
     }
     return out
 
@@ -348,6 +438,9 @@ def main() -> None:
         "paimon_rows": result["result"]["rows"],
         "closed_windows": cons.get("closed_windows"),
         "mismatch_count": cons.get("mismatch_count"),
+        "late_expected": cons.get("late_expected"),
+        "late_side_output": cons.get("late_side_output"),
+        "late_ok": cons.get("late_ok"),
         "consistency_ok": cons.get("ok"),
     }, ensure_ascii=False))
 

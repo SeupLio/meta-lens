@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T08:44:25.161929+00:00",
+  "generated_at": "2026-12-20T11:38:30.993921+00:00",
   "components": {
     "kafka": {
       "broker": "127.0.0.1:9092",
@@ -12,19 +12,19 @@
     },
     "flink": {
       "taskmanagers": 1,
-      "slots-total": 1,
+      "slots-total": 2,
       "slots-available": 0,
-      "jobs-running": 1,
-      "jobs-finished": 2,
-      "jobs-cancelled": 6,
-      "jobs-failed": 1,
+      "jobs-running": 2,
+      "jobs-finished": 0,
+      "jobs-cancelled": 3,
+      "jobs-failed": 0,
       "flink-version": "1.20.6",
       "flink-commit": "d0c1816"
     }
   },
   "pipeline": {
     "flink_job": {
-      "jid": "b25fb60f86aa83cbbd80aa3c6e39f36c",
+      "jid": "ef3f3690d4b14aa3399c084b55f28bcb",
       "name": "insert-into_paimon.meta_lens.dws_video_stream_minute",
       "state": "RUNNING",
       "vertices": [
@@ -47,218 +47,225 @@
           "write_records": 0
         }
       ],
-      "checkpoints_completed": 18,
-      "checkpoints_failed": 1,
-      "checkpoints_restored": 7
+      "checkpoints_completed": 23,
+      "checkpoints_failed": 5,
+      "checkpoints_restored": 3
+    },
+    "late_detector_job": {
+      "jid": "07e80e53c78c1845f17a977f21af4035",
+      "name": "meta-lens-late-side-output",
+      "state": "RUNNING",
+      "checkpoints_completed": 23,
+      "checkpoints_restored": 3
     }
   },
   "result": {
     "table": "paimon.meta_lens.dws_video_stream_minute",
     "warehouse": "data/paimon/meta_lens.db/dws_video_stream_minute",
     "parquet_files": 4,
-    "rows": 1200,
-    "window_count": 30,
+    "rows": 1400,
+    "window_count": 35,
     "video_count": 40,
     "by_video": {
       "v001": {
-        "impressions": 1085,
-        "clicks": 301,
-        "long_views": 138
+        "impressions": 1275,
+        "clicks": 352,
+        "long_views": 160
       },
       "v002": {
-        "impressions": 1047,
-        "clicks": 277,
-        "long_views": 139
-      },
-      "v003": {
-        "impressions": 1040,
-        "clicks": 289,
-        "long_views": 164
-      },
-      "v004": {
-        "impressions": 1093,
-        "clicks": 290,
-        "long_views": 147
-      },
-      "v005": {
-        "impressions": 1085,
-        "clicks": 320,
-        "long_views": 150
-      },
-      "v006": {
-        "impressions": 1061,
-        "clicks": 311,
-        "long_views": 156
-      },
-      "v007": {
-        "impressions": 1032,
-        "clicks": 286,
-        "long_views": 141
-      },
-      "v008": {
-        "impressions": 1057,
-        "clicks": 287,
-        "long_views": 138
-      },
-      "v009": {
-        "impressions": 1044,
-        "clicks": 320,
-        "long_views": 164
-      },
-      "v010": {
-        "impressions": 1078,
-        "clicks": 284,
-        "long_views": 168
-      },
-      "v011": {
-        "impressions": 1052,
-        "clicks": 285,
-        "long_views": 183
-      },
-      "v012": {
-        "impressions": 1055,
-        "clicks": 310,
-        "long_views": 155
-      },
-      "v013": {
-        "impressions": 1040,
-        "clicks": 283,
-        "long_views": 144
-      },
-      "v014": {
-        "impressions": 1042,
-        "clicks": 314,
-        "long_views": 147
-      },
-      "v015": {
-        "impressions": 1069,
-        "clicks": 275,
-        "long_views": 156
-      },
-      "v016": {
-        "impressions": 1056,
-        "clicks": 297,
-        "long_views": 148
-      },
-      "v017": {
-        "impressions": 1042,
-        "clicks": 285,
-        "long_views": 160
-      },
-      "v018": {
-        "impressions": 1084,
-        "clicks": 280,
-        "long_views": 134
-      },
-      "v019": {
-        "impressions": 1037,
-        "clicks": 275,
-        "long_views": 149
-      },
-      "v020": {
-        "impressions": 1084,
-        "clicks": 283,
-        "long_views": 146
-      },
-      "v021": {
-        "impressions": 996,
-        "clicks": 281,
-        "long_views": 127
-      },
-      "v022": {
-        "impressions": 1042,
-        "clicks": 302,
-        "long_views": 164
-      },
-      "v023": {
-        "impressions": 1096,
-        "clicks": 288,
-        "long_views": 140
-      },
-      "v024": {
-        "impressions": 1091,
-        "clicks": 266,
-        "long_views": 144
-      },
-      "v025": {
-        "impressions": 1032,
-        "clicks": 266,
-        "long_views": 144
-      },
-      "v026": {
-        "impressions": 1114,
-        "clicks": 257,
-        "long_views": 169
-      },
-      "v027": {
-        "impressions": 1065,
-        "clicks": 275,
-        "long_views": 142
-      },
-      "v028": {
-        "impressions": 1037,
-        "clicks": 321,
-        "long_views": 145
-      },
-      "v029": {
-        "impressions": 1051,
-        "clicks": 283,
-        "long_views": 154
-      },
-      "v030": {
-        "impressions": 1093,
-        "clicks": 296,
-        "long_views": 144
-      },
-      "v031": {
-        "impressions": 1051,
-        "clicks": 302,
-        "long_views": 152
-      },
-      "v032": {
-        "impressions": 1045,
-        "clicks": 296,
-        "long_views": 125
-      },
-      "v033": {
-        "impressions": 1076,
-        "clicks": 290,
-        "long_views": 148
-      },
-      "v034": {
-        "impressions": 1113,
-        "clicks": 250,
-        "long_views": 152
-      },
-      "v035": {
-        "impressions": 1048,
-        "clicks": 291,
-        "long_views": 142
-      },
-      "v036": {
-        "impressions": 1038,
-        "clicks": 275,
+        "impressions": 1234,
+        "clicks": 322,
         "long_views": 161
       },
+      "v003": {
+        "impressions": 1217,
+        "clicks": 336,
+        "long_views": 191
+      },
+      "v004": {
+        "impressions": 1278,
+        "clicks": 338,
+        "long_views": 176
+      },
+      "v005": {
+        "impressions": 1238,
+        "clicks": 368,
+        "long_views": 180
+      },
+      "v006": {
+        "impressions": 1237,
+        "clicks": 359,
+        "long_views": 174
+      },
+      "v007": {
+        "impressions": 1213,
+        "clicks": 316,
+        "long_views": 165
+      },
+      "v008": {
+        "impressions": 1226,
+        "clicks": 335,
+        "long_views": 173
+      },
+      "v009": {
+        "impressions": 1257,
+        "clicks": 388,
+        "long_views": 186
+      },
+      "v010": {
+        "impressions": 1263,
+        "clicks": 331,
+        "long_views": 190
+      },
+      "v011": {
+        "impressions": 1228,
+        "clicks": 322,
+        "long_views": 200
+      },
+      "v012": {
+        "impressions": 1223,
+        "clicks": 354,
+        "long_views": 178
+      },
+      "v013": {
+        "impressions": 1219,
+        "clicks": 337,
+        "long_views": 166
+      },
+      "v014": {
+        "impressions": 1207,
+        "clicks": 376,
+        "long_views": 171
+      },
+      "v015": {
+        "impressions": 1240,
+        "clicks": 329,
+        "long_views": 184
+      },
+      "v016": {
+        "impressions": 1267,
+        "clicks": 341,
+        "long_views": 175
+      },
+      "v017": {
+        "impressions": 1226,
+        "clicks": 331,
+        "long_views": 176
+      },
+      "v018": {
+        "impressions": 1231,
+        "clicks": 328,
+        "long_views": 152
+      },
+      "v019": {
+        "impressions": 1215,
+        "clicks": 328,
+        "long_views": 178
+      },
+      "v020": {
+        "impressions": 1258,
+        "clicks": 328,
+        "long_views": 164
+      },
+      "v021": {
+        "impressions": 1175,
+        "clicks": 324,
+        "long_views": 152
+      },
+      "v022": {
+        "impressions": 1211,
+        "clicks": 356,
+        "long_views": 182
+      },
+      "v023": {
+        "impressions": 1270,
+        "clicks": 341,
+        "long_views": 161
+      },
+      "v024": {
+        "impressions": 1254,
+        "clicks": 311,
+        "long_views": 163
+      },
+      "v025": {
+        "impressions": 1241,
+        "clicks": 310,
+        "long_views": 168
+      },
+      "v026": {
+        "impressions": 1290,
+        "clicks": 305,
+        "long_views": 201
+      },
+      "v027": {
+        "impressions": 1236,
+        "clicks": 325,
+        "long_views": 170
+      },
+      "v028": {
+        "impressions": 1238,
+        "clicks": 365,
+        "long_views": 178
+      },
+      "v029": {
+        "impressions": 1241,
+        "clicks": 335,
+        "long_views": 174
+      },
+      "v030": {
+        "impressions": 1273,
+        "clicks": 345,
+        "long_views": 168
+      },
+      "v031": {
+        "impressions": 1210,
+        "clicks": 357,
+        "long_views": 173
+      },
+      "v032": {
+        "impressions": 1226,
+        "clicks": 340,
+        "long_views": 142
+      },
+      "v033": {
+        "impressions": 1242,
+        "clicks": 345,
+        "long_views": 171
+      },
+      "v034": {
+        "impressions": 1284,
+        "clicks": 300,
+        "long_views": 178
+      },
+      "v035": {
+        "impressions": 1223,
+        "clicks": 351,
+        "long_views": 174
+      },
+      "v036": {
+        "impressions": 1194,
+        "clicks": 326,
+        "long_views": 187
+      },
       "v037": {
-        "impressions": 1121,
-        "clicks": 263,
-        "long_views": 144
+        "impressions": 1290,
+        "clicks": 313,
+        "long_views": 166
       },
       "v038": {
-        "impressions": 1016,
-        "clicks": 292,
-        "long_views": 160
+        "impressions": 1167,
+        "clicks": 344,
+        "long_views": 187
       },
       "v039": {
-        "impressions": 1091,
-        "clicks": 300,
-        "long_views": 151
+        "impressions": 1275,
+        "clicks": 358,
+        "long_views": 172
       },
       "v040": {
-        "impressions": 1024,
-        "clicks": 337,
-        "long_views": 159
+        "impressions": 1206,
+        "clicks": 388,
+        "long_views": 177
       }
     },
     "sample_windows": [
@@ -344,31 +351,38 @@
       }
     ],
     "totals": {
-      "impressions": 42423,
-      "clicks": 11583,
-      "long_views": 5994
+      "impressions": 49498,
+      "clicks": 13558,
+      "long_views": 6944
     }
   },
   "consistency": {
-    "kafka_events": 60002,
-    "watermark_time": "2026-12-17T01:05:05+00:00",
-    "closed_windows": 1200,
+    "kafka_events": 70503,
+    "watermark_time": "2026-12-17T02:05:05+00:00",
+    "closed_windows": 1400,
     "pending_window_count": 0,
-    "expected_rows": 1200,
-    "paimon_rows": 1200,
+    "expected_rows": 1400,
+    "paimon_rows": 1400,
     "expected_totals": {
-      "impressions": 42423,
-      "clicks": 11583,
-      "long_views": 5994
+      "impressions": 49498,
+      "clicks": 13558,
+      "long_views": 6944
     },
     "paimon_totals": {
-      "impressions": 42423,
-      "clicks": 11583,
-      "long_views": 5994
+      "impressions": 49498,
+      "clicks": 13558,
+      "long_views": 6944
     },
     "mismatches": [],
     "mismatch_count": 0,
     "pending_windows": [],
+    "late_expected": 500,
+    "late_side_output": 500,
+    "late_bad_lines": 0,
+    "late_mismatch_count": 0,
+    "late_missing_sample": [],
+    "late_extra_sample": [],
+    "late_ok": true,
     "ok": true
   }
 }

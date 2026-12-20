@@ -61,5 +61,10 @@ done
 echo "[lakehouse] Kafka + Flink 就绪，提交流式管道..."
 "$FLINK_HOME/bin/sql-client.sh" -f "$FLINK_JOB_SQL" 2>&1 | tail -20
 
-echo "[lakehouse] 完成。检查 Paimon 表："
+echo "[lakehouse] 主作业已提交。检查 Paimon 表："
 ls -R "$PAIMON_WH" | head -20
+
+# 迟到侧输出作业需要 Flink 集群至少有 2 个 slot（主作业 1 个 + 侧输出作业 1 个）：
+# 在 flink conf/config.yaml 设置 taskmanager.numberOfTaskSlots: 2 并重启集群后执行：
+#   bash stream/start_late_detector.sh
+echo "[lakehouse] 迟到侧输出：设置 taskmanager.numberOfTaskSlots=2 后运行 bash stream/start_late_detector.sh"

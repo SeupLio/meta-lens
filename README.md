@@ -21,7 +21,7 @@ Meta-Lens 是一个以**指标语义层**为主线的湖仓工程：核心解决
 |---|---|---|
 | Spark + Iceberg 批处理底座 | 给语义层提供真实分层数据（ODS→DWD→DWS→DuckDB 服务层） | 253 万行 Dota 对局、324 万行 KuaiRand 曝光；14 张表导出 |
 | Spark Join 性能实验 | 验证批处理底座的倾斜优化取舍 | 5 策略 × 3 轮；广播小表 13.63 s（默认 14.98 s，-9.0%）；输出行数与校验和一致 |
-| Kafka → Flink → Paimon 流式湖仓 | 验证同一窗口口径下的流批对账与故障恢复 | 60,002 条事件、1,200 个 1 分钟窗口、0 不一致；强杀 TaskManager 后从 checkpoint 恢复（restored=7） |
+| Kafka → Flink → Paimon 流式湖仓 | 验证同一窗口口径下的流批对账、迟到侧输出与多次故障恢复 | 70,503 条事件、1,400 个 1 分钟窗口、0 不一致；500 条迟到事件侧输出 500/500 一致；3 次强杀 TaskManager 全部从 checkpoint 恢复 |
 | 真实 LLM 工具调用 Agent | 验证语义层可被模型安全调用：工具白名单、错误恢复、数字引用校验 | BFCL v4 200 题 170/200（85.0%）；Agent 演示 5 步 `verified=true` |
 | 血缘 / 因果 / 演示平台 | 支撑指标变更影响分析、专项分析与可视化交付 | 5 个血缘扰动案例；可运行交互演示平台 |
 
@@ -79,8 +79,8 @@ OpenDota Explorer / heroStats        KuaiRand parquet
 | 血缘执行级扰动 | 5 个案例；合并 P=0.467、R=0.280、F1=0.350 | `outputs/evidence/runs/lineage_perturbation/latest.json` |
 | MetricFlow 真实 SQL 差分 | 107/107 一致，0 错误（固定双域样本） | `runs/metricflow_diff/latest.json` |
 | Spark Join 性能实验 | 5 策略 × 3 轮；广播小表中位 13.63 s（默认 14.98 s，-9.0%）；AQE -6.3%；五策略输出行数与校验和一致 | `runs/skew_experiment/latest.json`、`raw/` |
-| 流式湖仓对账 | Kafka → Flink → Paimon：60,002 条事件、1,200 个 1 分钟窗口、1,200 行，0 不一致 | `runs/lakehouse_ecosystem.json` |
-| 流式故障恢复 | `kill -9` TaskManager 后新实例注册，从 checkpoint 恢复（restored=7），恢复后 10,001 条新事件仍对账 0 不一致 | `runs/fault_recovery.json` |
+| 流式湖仓对账 | Kafka → Flink → Paimon：70,503 条事件、1,400 个 1 分钟窗口、1,400 行，0 不一致；500 条迟到事件侧输出 500/500 一致 | `runs/lakehouse_ecosystem.json` |
+| 流式故障恢复 | 连续 3 次 `kill -9` TaskManager，每次新实例注册、主作业与迟到作业均从 checkpoint 恢复（restored 各 +1），恢复后仍对账 0 不一致 | `runs/fault_recovery.json` |
 | TPC-H SF1 公开基准 | DuckDB 2.0.1 内存执行：lineitem 6,001,215 行，22/22 查询与参考答案一致，总耗时 6.41 s（中位 222 ms） | `runs/tpch_duckdb.json` |
 | BFCL v4 工具调用公开基准 | **170/200 = 85.0%**（simple_python 84% · multiple 86% · parallel 82% · irrelevance 88%）；官方 `bfcl-eval 2026.3.23` AST checker 判分 | `runs/bfcl_eval.json` |
 | 真实 LLM 工具调用 Agent | 模型自行规划工具调用与错误恢复，5 步完成 CTR 查询，数字引用校验 `verified=true` | `runs/llm_agent_demo.json` |
@@ -185,17 +185,19 @@ python stream/replay_events.py --events 50000 --videos 40 --minutes 25 \
 # 3. 流批对账：以 Kafka 事件为唯一事实来源，在批处理侧重算并与 Paimon 逐行比对
 python scripts/verify_lakehouse.py --out runs/lakehouse_ecosystem.json
 
-# 4. 故障恢复实验：kill -9 TaskManager，重启后验证 checkpoint 恢复与第二批事件对账
-python scripts/fault_recovery.py --out runs/fault_recovery.json
+# 4. 故障恢复 + 迟到侧输出实验：连续 3 次 kill -9 TaskManager，恢复后写入第二批事件与
+#    第三批（含 500 条迟到事件，哨兵与迟到事件间隔 5s 让 watermark 先关闭窗口）
+python scripts/fault_recovery.py --out runs/fault_recovery.json --faults 3
 ```
 
 当前实测（`runs/lakehouse_ecosystem.json`）：
 
-- 60,002 条事件（两批回放），40 个视频、30 个 1 分钟窗口，1,200 个已关闭窗口全部落盘为 1,200 行；
-- 批处理侧按 `(window_start, video_id)` 重算的结果与 Paimon parquet 逐行一致，**0 条不一致、0 个待关闭窗口**；曝光 42,423 / 点击 11,583 / 长播 5,994 两侧总量完全相同；
+- 70,503 条事件（50,001 + 10,001 + 10,501，三批回放），40 个视频、35 个 1 分钟窗口，1,400 个已关闭窗口全部落盘为 1,400 行；
+- 批处理侧按 `(window_start, video_id)` 重算的结果与 Paimon parquet 逐行一致，**0 条不一致、0 个待关闭窗口**；曝光 49,498 / 点击 13,558 / 长播 6,944 两侧总量完全相同；
+- 迟到侧输出：第三批在哨兵之后写入 500 条事件时间已过期的事件，Flink 侧输出作业（`stream/LateEventSideOutputJob.java`）把它们全部写入 `data/stream/late_events.jsonl`，与批处理侧模拟的迟到事件集合逐条一致（**500/500，0 条不一致**）；主作业按窗口已关闭语义丢弃这些事件，不计入 Paimon 聚合；
+- 故障恢复：连续 3 次 `kill -9` TaskManager，每次新 TaskManager 注册后主作业与迟到作业都自动从 checkpoint 恢复（`restored` 各 +1，共 3 次），恢复后再写入第二、三批事件仍正常聚合，最终对账 0 不一致；
 - Paimon 结果不依赖 Paimon 查询引擎读取：校验脚本用 DuckDB 直读 parquet，按 `_SEQUENCE_NUMBER` 取同键最新版本并过滤删除/更新前镜像，复现主键表语义；
-- 故障恢复：`kill -9` TaskManager 后产生 1 次失败 checkpoint，重启后新 TaskManager 注册、作业自动从 checkpoint 恢复（`restored=7`），恢复后第二批 10,001 条事件仍正常聚合且对账 0 不一致；
-- 作业配置 `restart-strategy=fixed-delay, attempts=100, delay=2s`，checkpoint 间隔 10s。
+- 作业配置 `restart-strategy=fixed-delay, attempts=100, delay=2s`，checkpoint 间隔 10s；迟到侧输出作业占第 2 个 slot（`taskmanager.numberOfTaskSlots: 2`）。
 
 工程细节与踩坑记录（Flink `parent-first` classloader、Paimon 主键漏窗口导致覆盖、多分区 watermark 取最小值导致尾窗口不关闭、写入中 parquet 读取重试、`restart-strategy.attempts` 过低等）见 [docs/technical_report.md](docs/technical_report.md) 第 5.6 节。
 
@@ -280,9 +282,9 @@ done; done
 | [semantic/models](semantic/models) | game / video 语义模型 |
 | [semantic/compiler.py](semantic/compiler.py) | MetricQL→SQL 编译器 |
 | [jobs/spark](jobs/spark) | Spark 批处理作业 |
-| [stream](stream) | Kafka → Flink → Paimon SQL、启动脚本与确定性事件回放器 |
+| [stream](stream) | Kafka → Flink → Paimon SQL、迟到侧输出作业（Java）、启动脚本与确定性事件回放器 |
 | [scripts/verify_lakehouse.py](scripts/verify_lakehouse.py) | 流批对账证据采集 |
-| [scripts/fault_recovery.py](scripts/fault_recovery.py) | TaskManager 故障恢复实验 |
+| [scripts/fault_recovery.py](scripts/fault_recovery.py) | 多次 TaskManager 故障恢复 + 迟到侧输出实验 |
 | [bench/tpch_duckdb.py](bench/tpch_duckdb.py) | TPC-H SF1 公开基准（DuckDB） |
 | [bench/bfcl_eval.py](bench/bfcl_eval.py) | BFCL v4 工具调用公开基准（官方 ast_checker 判分） |
 | [bench/data/bfcl](bench/data/bfcl) | BFCL v4 官方题目与 possible_answer |
