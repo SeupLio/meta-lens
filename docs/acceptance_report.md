@@ -28,8 +28,8 @@
 | G-M3 流处理与湖表对比 | 部分 | Kafka → Flink → Paimon：70,503 事件、1,400 个 1 分钟窗口流批对账 0 不一致；500 条迟到事件侧输出 500/500 一致；连续 3 次强杀 TaskManager 全部从 checkpoint 恢复 | 无 StarRocks 双湖表性能数据 |
 | G-M4 语义层与指标平台 | 部分 | 50 个手写黄金用例定义、防扇出/去重保护、5 项三路径差值 0、72 张卡、35 项蜕变、929 条编译执行、MetricFlow 样本级 107/107 一致 | 无 StarRocks 实测；无生产全量 MetricFlow 差分；无 Superset/Tableau |
 | G-M5 血缘与分析专题 | 部分 | 列级血缘、影响分析、5 个扰动案例、比率恒等式与 DID 实现 | 无全项目 SQL 覆盖率报告、200 次 DID 模拟、20 场景人工核验、版本因果专题 |
-| G-M6 Data Agent | 部分 | 白名单、query_id 账本、数字引用校验器、真实服务层报告生成；真实 LLM 工具调用 Agent（规划/错误恢复/引用校验）；BFCL v4 200 题 170/200（85.0%，官方 ast_checker 判分） | 无 Helmsman replay、10 题闭环、DABstep/Spider 2.0/BIRD 端到端榜单 |
-| G-M7 NL→MetricQL 训练 | 未完成 | 奖励函数与评测设计存在 | 无 GPU、SFT/GRPO 冒烟、去泄漏报告、训练前后准确率 |
+| G-M6 Data Agent | 部分 | 白名单、query_id 账本、数字引用校验器、真实服务层报告生成；真实 LLM 工具调用 Agent（规划/错误恢复/引用校验）；BFCL v4 200 题 170/200（85.0%，API 模型）与本地 Qwen3-8B SFT+GRPO 186/200（93.0%），官方 ast_checker 判分 | 无 Helmsman replay、10 题闭环、DABstep/Spider 2.0/BIRD 端到端榜单 |
+| G-M7 NL→MetricQL 训练 | 部分 | GPU 环境（3×A100-80GB）记录；Qwen3-8B LoRA SFT 144 步 + GRPO 12 步；去污染 8-gram 报告；项目内 eval 32.85%→95.65%（自建模板，过程证据） | 无 BIRD/Spider 公开 NL→SQL 数据上的 EX 提升；GRPO 因奖励饱和无额外提升 |
 | G-M8 数据产品化 | 未完成 | 指标卡与展示站可视为产品化起点 | 无需求看板、30+ 需求、prompt 调优记录、自助问答 PRD |
 | G-M9 交付 | 部分 | README、技术报告、验收报告、最终 run card 与测试日志已归档 | 当前归档缺原始数据和服务层，未完成干净环境 L1 + QUICK 复现验收 |
 
@@ -192,21 +192,21 @@
 
 ## 10. G-M7：NL→MetricQL 训练
 
-### 已有但不算完成
+### 已完成/部分完成
 
-- `training/nl2mql/reward.py` 实现基于 MetricQL 编译与执行结果的奖励，能区分编译、执行、指标、维度、时间、过滤错误。
-- `tests/test_training_reward.py` 存在，结果以 pytest 输出为准。
-- registry 状态为 `requires_gpu`，协议为 BIRD train + Spider train SFT 后 GRPO，并做 n-gram 去污染。
+- GPU 环境记录：服务器 3×A100-SXM4-80GB（CUDA 可用；NVML 版本不匹配用私有 `libnvidia-ml.so.580.178.04` 修复），torch 2.14.0+cu130、transformers 5.22.2、peft 0.22.0；模型 Qwen3-8B。
+- `training/nl2mql/reward.py`：执行反馈奖励，区分编译/执行/指标/维度/时间/过滤错误；修复并列值排序判定并补单测（`tests/test_training_reward.py`）。
+- 数据：`training/nl2mql/dataset.py` 生成 5 类模板问题，gold 查询经 `MetricCompiler` + DuckDB 样例库校验；按指标留出 20% 且 train/eval 不同措辞模板；8-gram 去污染丢弃 23 条；SFT 574 / GRPO 300 / eval 207。
+- SFT：`training/toolcall/sft.py`（target=text），144 步，末步 loss 0.0；eval **68/207（32.85%）→ 198/207（95.65%）**，平均执行奖励 0.44 → 1.05（`runs/nl2mql_eval_qwen3_8b_{base,sft}.json`）。
+- GRPO：`training/toolcall/grpo.py --reward metricql`，12 步（困难提示 6/300，奖励饱和）；eval 仍 198/207，无额外提升（`runs/nl2mql_eval_qwen3_8b_grpo.json`）。
+- 公开基准侧同步完成 BFCL v4 工具调用 Qwen3-8B SFT+GRPO：基座 92.0% → SFT 92.5% → GRPO 93.0%（官方 ast_checker 判分，`runs/bfcl_qwen3_8b_*.json`）。
 
 ### 未完成
 
-- 没有 GPU 环境记录。
-- 没有 SFT/GRPO 100 步冒烟训练。
-- 没有训练/评测组合去泄漏检查与 n-gram 重叠率。
-- 没有 BIRD dev 训练前后 EX、成本、延迟或错误类型变化。
-- 没有 SFT+GRPO 模型效果结论。
+- BIRD train + Spider train 上的 NL→SQL SFT/GRPO、BIRD dev EX 提升与成本/延迟对比（registry `nl2sql_grpo` 仍为 `requires_gpu`）。
+- NL→MetricQL 的 95.65% 来自项目自建模板评测，不是公开基准；GRPO 未带来可测提升（奖励饱和）。
 
-**判定：未完成。**
+**判定：部分完成。** 奖励函数、数据构建、去污染、SFT/GRPO 训练与评测链路已在 GPU 上跑通，但公开 NL→SQL 榜单成绩仍未产生。
 
 ## 11. G-M8：数据产品化
 
@@ -277,8 +277,8 @@
 - Exactly-once 端到端语义未做形式化验证。
 - TPC-H SF1：22/22 答案一致；MetricFlow 生产全量差分：未跑，归档样本级真实参照已完成。
 - TPC-DS、Nexmark、TSB-AD、Squeeze、R did 真实参照：未跑。
-- BFCL v4 工具调用：200 题本地复现 170/200（85.0%）；DABstep/Spider 2.0/BIRD 端到端公开成绩：未产生。
-- GPU、SFT+GRPO 训练：未执行。
+- BFCL v4 工具调用：200 题本地复现 170/200（85.0%，API 模型 step-5）；本地 Qwen3-8B 基座 184/200（92.0%）→ SFT 185/200（92.5%）→ SFT+GRPO 186/200（93.0%），官方 ast_checker 判分；DABstep/Spider 2.0/BIRD 端到端公开成绩：未产生。
+- GPU 训练：已完成 Qwen3-8B LoRA SFT+GRPO（BFCL 工具调用、NL→MetricQL 执行奖励）；BIRD/Spider NL→SQL 训练未跑。
 - 受控工作流展示报告当前校验：通过；真实 LLM Agent 演示 `verified=true`（单条闭环，不等于 10 题端到端验收）。
 - 干净环境全量/抽样复现签收：未完成。
 
@@ -289,4 +289,4 @@
 3. **补 G-M0/G-M1**：数据源表、版本兼容说明、两域 1% 抽样、续传/限速/人工核验。
 4. **补 G-M2/G-M3**：部署 Airflow/Marquez，完成小文件治理报告；流式生态已完成流批对账、迟到侧输出与多次故障恢复，下一步只剩 StarRocks 双湖表。
 5. **补 G-M4/G-M5**：MetricFlow 真实差分、StarRocks 执行、公开血缘真值、DID 200 次模拟与人工核验。
-6. **推进 T1 Agent 与 GPU 训练**：BFCL v4 工具调用已完成本地 200 题复现（85.0%）；下一步按官方协议跑 DABstep / Spider 2.0 / BIRD 端到端榜单，并估算 GPU 训练成本。
+6. **推进 T1 Agent 与公开 NL→SQL 训练**：BFCL v4 工具调用已完成 API（85.0%）与本地 Qwen3-8B SFT+GRPO（93.0%）复现，NL→MetricQL 执行奖励链路已跑通（项目内 32.9%→95.7%）；下一步按官方协议跑 DABstep / Spider 2.0 / BIRD 端到端榜单，并补 BIRD/Spider train 上的 NL→SQL SFT+GRPO。

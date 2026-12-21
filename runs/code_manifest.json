@@ -1,7 +1,7 @@
 {
   "algorithm": "sha256",
-  "file_count": 118,
-  "tree_sha256": "dd0d7965b32d589ca5321b4e9404ea6eed4b42fa75cb5f3c57db8b8d6751443f",
+  "file_count": 129,
+  "tree_sha256": "90b4fbb90180f08b22cdea72e6b31630dc706e5a180f59ca6b6adbc9dcbb5c6c",
   "files": [
     {
       "path": ".github/workflows/ci.yml",
@@ -18,6 +18,10 @@
     {
       "path": "agent/llm_client.py",
       "sha256": "ebd2834c775204c1311251efe075a21f4275be3fa14701d96660a063d25606fa"
+    },
+    {
+      "path": "agent/local_model.py",
+      "sha256": "190766f436a150f5ff700a55a02a7e8a09e3f73e07eb4d34d7dc6d074a7b09d9"
     },
     {
       "path": "agent/tools.py",
@@ -65,7 +69,7 @@
     },
     {
       "path": "bench/bfcl_eval.py",
-      "sha256": "e1bb47591caacbac4e2e735f667340fc6bbfb836b7029c8a0831d7d26bae27f8"
+      "sha256": "392eb795bd906cf184b4e1a9885ae614aed7aa13c67e23468c888d30c57bd5c0"
     },
     {
       "path": "bench/bird_exec.py",
@@ -105,7 +109,7 @@
     },
     {
       "path": "bench/registry.yaml",
-      "sha256": "18acbc532752a3e1fad5b4887135c1a99264d9255849f3c622fd0746b9c47842"
+      "sha256": "5017274fa514e95fdc71534ee2a9dbeb09cfb7ff6e5728e7be7f3ad15708274e"
     },
     {
       "path": "bench/semantic_differential.py",
@@ -141,7 +145,7 @@
     },
     {
       "path": "docs/acceptance_report.md",
-      "sha256": "defd8b5ad80dcb5ac452d9e38e7af7b98ca1370350d05b0c15c2f2e3de77063e"
+      "sha256": "604852878c314e1fc607e567199ff38b009bfa0e7ee325ae058047b412947bf6"
     },
     {
       "path": "docs/data_sources.md",
@@ -149,15 +153,19 @@
     },
     {
       "path": "docs/interview_qa.md",
-      "sha256": "c222502ddb203ff324c48d8060985a27ff9d6edb68e7c97aaa54ce4a702258e3"
+      "sha256": "712d48031e8ba4dffad3ef98bc129bdc535d011cca91ee6bc4f3cc4600665022"
     },
     {
       "path": "docs/technical_report.md",
-      "sha256": "3e84e3059906550b0f8e345bc3c9942b4952510e609f510a99a10bf99033de73"
+      "sha256": "f8b8bd5d37964645138d5936f1fef67274319f2ba1c0d8330580153a6ad245eb"
+    },
+    {
+      "path": "docs/training_report.md",
+      "sha256": "44a298a5877ecf182537fce93b904bd5b38c25f0066cd180f4b194936f64f0de"
     },
     {
       "path": "docs/warehouse_role.md",
-      "sha256": "229b193bc176fe542b240ca6c3d15c5c87720c9aacbe33102017d3d307261e94"
+      "sha256": "35cd68108beab72e08012950cf662b91a6bc1db615d2e418a2eda25ebda30105"
     },
     {
       "path": "infra/env.sh",
@@ -165,7 +173,7 @@
     },
     {
       "path": "infra/VERSIONS.md",
-      "sha256": "bfee0322847a739f3cca9843f96db6296e343ddf541d741b840a9ee47d2a6d88"
+      "sha256": "e2f67dc2c4caee13c99b4f97502cce53612ecdc429be16f20ad3d0e8372a2785"
     },
     {
       "path": "ingest/opendota/cli.py",
@@ -277,7 +285,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "28cd03ca5666c29357c42aa4307443077ff00bfd942ece8edd912eaff93f210a"
+      "sha256": "1723bde2277fe21642095fa0c9129933c846a8f5de790829a913438adf24a457"
     },
     {
       "path": "scripts/build_metricflow_queries.py",
@@ -389,7 +397,7 @@
     },
     {
       "path": "serve/platform/core.py",
-      "sha256": "e51684099a1cdbb2c0be37b03c0671ac23dbcb46ff26fd7c445745bff4399d0f"
+      "sha256": "b188e6145c76ef69c15f83217ed12c0c4046d6eb38a7301f49cb2796dd69cc70"
     },
     {
       "path": "serve/platform/page.py",
@@ -461,7 +469,11 @@
     },
     {
       "path": "tests/test_training_reward.py",
-      "sha256": "51c61c18ced50ddd6c7105cf6d5a0140ab7a3b71e06e5d8d6085960bd2e1aa8f"
+      "sha256": "9c317bbb1336fe542f64d68959815f1da4280a415eaec078a7a13c69bc205dce"
+    },
+    {
+      "path": "tests/test_training_toolcall.py",
+      "sha256": "c50264648a968535107d89fe4fb40bd0ca932756bde53db5d67c6a6268715cba"
     },
     {
       "path": "training/__init__.py",
@@ -472,8 +484,40 @@
       "sha256": "ba39acb62a5d3a42eba81f0f5b13be15127bdc0f08a11cae0618d7705d023b92"
     },
     {
+      "path": "training/nl2mql/dataset.py",
+      "sha256": "244db9d3bed608d83cfb7d4de61a7f6abc60b96e0b366e1e0273de60e2128565"
+    },
+    {
+      "path": "training/nl2mql/eval.py",
+      "sha256": "6b7eca1dd333b6d2cb33ddb1897c594a6cce53f4dbc2d7a3e2a93f1375f739c8"
+    },
+    {
       "path": "training/nl2mql/reward.py",
-      "sha256": "6ba06b42cfb09c904c834d647d40717967190b2aeb85d13887f4b6719e483c13"
+      "sha256": "c4a4547ad8561fa57049fef21ae228302ac5f8188f19c50823a13bed626fce63"
+    },
+    {
+      "path": "training/toolcall/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "training/toolcall/data.py",
+      "sha256": "a13c02a547a55d0c4ae8070b331ef668da1fce6c210f68aefb77f37d4261c21b"
+    },
+    {
+      "path": "training/toolcall/grpo.py",
+      "sha256": "c7352ed0dc405b6064bc7698842d43b164edb8c1598ce87102cdb62f8dd2596e"
+    },
+    {
+      "path": "training/toolcall/mine_hard.py",
+      "sha256": "4d2f655d3f03ac490525ed8c7173fd11fa0994c4a576b0b6c8b0bebc535fdf12"
+    },
+    {
+      "path": "training/toolcall/reward.py",
+      "sha256": "c5454f0611bf95faf7075450cec08aa768933979bbf934e61cc897ecec084072"
+    },
+    {
+      "path": "training/toolcall/sft.py",
+      "sha256": "e7c4745bcb3958d325e481846c4935d43e6557478e7cc9869be6c554e3f01781"
     }
   ],
   "note": "Source snapshot identity; generated data and run artifacts are excluded."

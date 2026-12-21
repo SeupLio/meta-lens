@@ -252,6 +252,44 @@ def run_case(client: LLMClient, case: dict[str, Any], model_name: str, ast_check
     }
 
 
+def run_cases_local(model, cases: list[dict[str, Any]], model_name: str, ast_checker, Language,
+                    max_tokens: int = 256, batch_size: int = 8) -> list[dict[str, Any]]:
+    """Batched local-model evaluation: same prompts/tools and official grader as the API path."""
+    from agent.local_model import parse_tool_calls, render_prompt
+
+    results: list[dict[str, Any]] = []
+    for start in range(0, len(cases), batch_size):
+        chunk = cases[start:start + batch_size]
+        prompts = []
+        for case in chunk:
+            tools = to_openai_tools(case["question"].get("function") or [])
+            prompts.append(render_prompt(
+                model.tokenizer,
+                [{"role": "user", "content": extract_query(case["question"])}],
+                tools or None,
+            ))
+        out = model.generate_batch(prompts, max_new_tokens=max_tokens)
+        per_ms = out["elapsed_ms"] / max(1, len(chunk))
+        for i, case in enumerate(chunk):
+            calls = parse_tool_calls(out["texts"][i])
+            produced = [{"name": c["name"], "args": c["args"]} for c in calls]
+            verdict = grade_case(case, produced, model_name, ast_checker, Language)
+            pt, ct = out["prompt_tokens"][i], out["completion_tokens"][i]
+            results.append({
+                "id": case["id"],
+                "category": case["category"],
+                "query": extract_query(case["question"]),
+                "produced": produced,
+                "valid": bool(verdict.get("valid")),
+                "error": verdict.get("error") or [],
+                "error_type": verdict.get("error_type") or "",
+                "latency_ms": round(per_ms, 1),
+                "usage": {"prompt_tokens": pt, "completion_tokens": ct, "total_tokens": pt + ct},
+                "tool_calls": len(produced),
+            })
+    return results
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=str(DEFAULT_DATA))
@@ -262,15 +300,34 @@ def main() -> None:
     ap.add_argument("--max-tokens", type=int, default=512)
     ap.add_argument("--model", default=None)
     ap.add_argument("--bfcl-eval-path", default=None)
+    ap.add_argument("--backend", choices=["api", "local"], default="api")
+    ap.add_argument("--model-path", default=None, help="本地模型目录（backend=local）")
+    ap.add_argument("--adapter-path", default=None, help="可选 PEFT LoRA 适配器目录（backend=local）")
+    ap.add_argument("--batch-size", type=int, default=8, help="本地模型批量生成大小")
     ap.add_argument("--out", default="runs/bfcl_eval.json")
     args = ap.parse_args()
 
-    config = LLMConfig.from_env(model=args.model)
-    client = LLMClient(config)
-    ast_checker, Language = load_official_checker(config.model, args.bfcl_eval_path)
     data_dir = Path(args.data)
     categories = [c.strip() for c in args.categories.split(",") if c.strip()]
     limit = args.limit if args.limit and args.limit > 0 else None
+
+    local_model = None
+    if args.backend == "local":
+        if not args.model_path:
+            raise SystemExit("--backend local 需要 --model-path")
+        from agent.local_model import LocalModel
+
+        local_model = LocalModel(
+            args.model_path, adapter_path=args.adapter_path,
+            max_new_tokens=args.max_tokens, batch_size=args.batch_size,
+        )
+        model_label = args.model or local_model.model_name
+        ast_checker, Language = load_official_checker(model_label, args.bfcl_eval_path)
+    else:
+        config = LLMConfig.from_env(model=args.model)
+        client = LLMClient(config)
+        model_label = config.model
+        ast_checker, Language = load_official_checker(model_label, args.bfcl_eval_path)
 
     all_results: list[dict[str, Any]] = []
     started_at = dt.datetime.now(dt.UTC).isoformat()
@@ -278,15 +335,25 @@ def main() -> None:
         cases = load_cases(data_dir, category, limit, args.offset)
         print(f"[bfcl] {category}: {len(cases)} cases", flush=True)
         category_results: list[dict[str, Any]] = []
-        if args.workers <= 1:
+        if local_model is not None:
+            for start in range(0, len(cases), args.batch_size):
+                chunk = cases[start:start + args.batch_size]
+                category_results.extend(run_cases_local(
+                    local_model, chunk, model_label, ast_checker, Language,
+                    args.max_tokens, args.batch_size,
+                ))
+                done = len(category_results)
+                if done % 16 < args.batch_size or done == len(cases):
+                    print(f"  {category}: {done}/{len(cases)}", flush=True)
+        elif args.workers <= 1:
             for case in cases:
-                res = run_case(client, case, config.model, ast_checker, Language, args.max_tokens)
+                res = run_case(client, case, model_label, ast_checker, Language, args.max_tokens)
                 category_results.append(res)
                 if len(category_results) % 10 == 0:
                     print(f"  {category}: {len(category_results)}/{len(cases)}", flush=True)
         else:
             with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-                futures = [pool.submit(run_case, client, case, config.model, ast_checker, Language, args.max_tokens)
+                futures = [pool.submit(run_case, client, case, model_label, ast_checker, Language, args.max_tokens)
                            for case in cases]
                 for idx, fut in enumerate(concurrent.futures.as_completed(futures), 1):
                     category_results.append(fut.result())
@@ -322,7 +389,11 @@ def main() -> None:
         "benchmark": "Berkeley Function Calling Leaderboard (BFCL) v4",
         "source": "https://github.com/ShishirPatil/gorilla (berkeley-function-call-leaderboard)",
         "grader": GRADER_VERSION,
-        "model": config.model,
+        "model": model_label,
+        "backend": args.backend,
+        "adapter": (args.adapter_path.rstrip("/\\").split("/")[-1].split("\\")[-1] if args.adapter_path else None),
+        "model_path": (args.model_path.rstrip("/\\").split("/")[-1].split("\\")[-1] if args.model_path else None),
+        "max_tokens": args.max_tokens,
         "categories": categories,
         "limit_per_category": limit,
         "offset": args.offset,
@@ -339,7 +410,8 @@ def main() -> None:
     out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "out": str(out_path),
-        "model": config.model,
+        "model": model_label,
+        "backend": args.backend,
         "total": total,
         "passed": passed,
         "accuracy": result["accuracy"],

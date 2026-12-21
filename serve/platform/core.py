@@ -218,6 +218,19 @@ def _llm_agent() -> dict[str, Any] | None:
     return data if isinstance(data, dict) else None
 
 
+def _training() -> dict[str, Any] | None:
+    grpo = _load_json(paths.RUNS / "bfcl_qwen3_8b_grpo.json")
+    if not isinstance(grpo, dict):
+        return None
+    return {
+        "base": _load_json(paths.RUNS / "bfcl_qwen3_8b_base.json"),
+        "sft": _load_json(paths.RUNS / "bfcl_qwen3_8b_sft_v2.json"),
+        "grpo": grpo,
+        "nl2mql_base": _load_json(paths.RUNS / "nl2mql_eval_qwen3_8b_base.json"),
+        "nl2mql_sft": _load_json(paths.RUNS / "nl2mql_eval_qwen3_8b_sft.json"),
+    }
+
+
 def _pytest_passed() -> int | None:
     path = paths.RUNS / "pytest-final.txt"
     if not path.exists():
@@ -396,6 +409,29 @@ def collect_evidence() -> list[dict[str, Any]]:
             "tone": "ok" if bfcl.get("accuracy") is not None else "warn",
         })
 
+    training = _training()
+    if training:
+        base, sft, grpo = training.get("base") or {}, training.get("sft") or {}, training["grpo"]
+        mql = training.get("nl2mql_sft") or {}
+        mql_base = training.get("nl2mql_base") or {}
+        items.append({
+            "id": "training",
+            "label": "Qwen3-8B LoRA SFT + GRPO",
+            "value": (
+                f"BFCL v4：{round(float(base.get('accuracy') or 0) * 100)}% → "
+                f"{round(float(sft.get('accuracy') or 0) * 100)}% → "
+                f"{round(float(grpo.get('accuracy') or 0) * 100)}%"
+            ),
+            "detail": (
+                f"{grpo.get('passed', 0)}/{grpo.get('total', 0)} · 官方 ast_checker · "
+                f"训练数据 ToolACE/When2Call 8-gram 去污染 · "
+                f"NL→MetricQL 执行奖励 SFT {mql.get('exact', 0)}/{mql.get('total', 0)}"
+                f"（基座 {mql_base.get('exact', 0)}/{mql_base.get('total', 0)}，项目内评测）"
+            ),
+            "source": "runs/bfcl_qwen3_8b_grpo.json",
+            "tone": "ok",
+        })
+
     llm_agent = _llm_agent()
     if llm_agent:
         items.append({
@@ -486,11 +522,12 @@ def collect_meta(db_path: Path = SAMPLE_DB) -> dict[str, Any]:
         "tpch": _tpch(),
         "bfcl": _bfcl(),
         "llm_agent": _llm_agent(),
+        "training": _training(),
         "limitations": [
             "演示平台运行在归档双域样本上，不代表生产全量规模性能。",
             "语义查询只接受 MetricQL，不开放任意 SQL；执行引擎为 DuckDB。",
             "确定性受控分析工作流不调用 LLM；真实 LLM Agent 在 agent/llm_agent.py 中通过 OpenAI 兼容接口调用语义层工具，BFCL v4 200 题工具调用 170/200（85.0%）。",
-            "流式生态（Kafka → Flink → Paimon）已在服务器单机部署并跑通：70,503 条事件、1,400 个 1 分钟窗口与批处理逐行一致，500 条迟到事件侧输出 500/500 一致，连续 3 次强杀 TaskManager 均从 checkpoint 恢复；TPC-H SF1 22/22 答案一致；DABstep / Spider 2.0 / BIRD 数据 Agent 榜单、Airflow、Marquez、StarRocks 与 GPU 训练尚未部署或运行。",
+            "流式生态（Kafka → Flink → Paimon）已在服务器单机部署并跑通：70,503 条事件、1,400 个 1 分钟窗口与批处理逐行一致，500 条迟到事件侧输出 500/500 一致，连续 3 次强杀 TaskManager 均从 checkpoint 恢复；TPC-H SF1 22/22 答案一致；GPU 上已完成 Qwen3-8B LoRA SFT+GRPO（BFCL v4 200 题 92.0%→93.0%，官方判分；NL→MetricQL 执行奖励 SFT 32.9%→95.7% 为项目自建评测，仅过程证据）；DABstep / Spider 2.0 / BIRD 数据 Agent 榜单、BIRD/Spider NL→SQL 训练、Airflow、Marquez 与 StarRocks 尚未部署或运行。",
             "Spark 性能实验来自服务器 2,536,810 行真实玩家对局明细，非本地样本。",
         ],
     }

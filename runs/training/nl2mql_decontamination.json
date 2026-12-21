@@ -1,0 +1,55 @@
+{
+  "domains": {
+    "video": {
+      "train": {
+        "metrics": 24,
+        "examples": 461
+      },
+      "eval": {
+        "metrics": 5,
+        "examples": 100
+      }
+    },
+    "game": {
+      "train": {
+        "metrics": 28,
+        "examples": 436
+      },
+      "eval": {
+        "metrics": 7,
+        "examples": 107
+      }
+    }
+  },
+  "filtered_compile_or_empty": 71,
+  "decontamination": {
+    "ngram": 8,
+    "train_checked": 897,
+    "train_dropped_overlap": 23,
+    "train_kept": 874,
+    "eval_rows": 207
+  },
+  "gold_reward_check": {
+    "checked": 300,
+    "bad": 0
+  },
+  "sizes": {
+    "sft_train": 574,
+    "grpo_prompts": 300,
+    "eval": 207
+  },
+  "eval_metrics": [
+    "active_videos",
+    "assists",
+    "avg_match_duration_min",
+    "avg_match_duration_s",
+    "avg_play_time_ms",
+    "avg_play_time_s",
+    "avg_xpm",
+    "follow_rate",
+    "hero_damage",
+    "loss_rate",
+    "play_rate",
+    "tower_damage"
+  ]
+}

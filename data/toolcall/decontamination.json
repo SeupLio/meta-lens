@@ -1,0 +1,30 @@
+{
+  "source_dir": "/mnt/data_disk_2/lipeishuo/meta-lens/data/external/toolcall",
+  "seed": 42,
+  "toolace_raw_parsed": 8975,
+  "when2call_parsed": 1208,
+  "decontamination_calls": {
+    "checked": 8891,
+    "dropped_overlap": 84,
+    "kept": 8807,
+    "bfcl_queries": 27293,
+    "ngram": 8
+  },
+  "decontamination_nocalls": {
+    "checked": 1200,
+    "dropped_overlap": 8,
+    "kept": 1192,
+    "bfcl_queries": 27293,
+    "ngram": 8
+  },
+  "sft_train": {
+    "total": 5400,
+    "call": 5000,
+    "nocall": 400
+  },
+  "grpo_prompts": {
+    "total": 500,
+    "call": 400,
+    "nocall": 100
+  }
+}

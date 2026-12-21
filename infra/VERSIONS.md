@@ -47,6 +47,14 @@
 - 基准：BFCL v4 官方题目与 possible_answer（`bench/data/bfcl/`），判分使用官方 `bfcl-eval 2026.3.23` AST checker；每类前 50 题共 200 题，170/200 = 85.0%（simple_python 84%、multiple 86%、parallel 82%、irrelevance 88%），证据 `runs/bfcl_eval.json`。
 - 边界：本地固定切片复现，不是官方 leaderboard 提交；DABstep / Spider 2.0 / BIRD 端到端榜单未跑。
 
+## 2.3 GPU 训练环境与结果
+
+- 硬件：3 × NVIDIA A100-SXM4-80GB（CUDA 驱动接口可用；`nvidia-smi` 需 `LD_LIBRARY_PATH` 指向 `gameemo/nvml/lib` 下匹配内核模块 580.178.04 的 `libnvidia-ml.so`）。
+- 软件：torch 2.14.0+cu130、transformers 5.22.2、peft 0.22.0、accelerate 1.16.0、duckdb 2.0.1；基座模型 Qwen3-8B（bf16，`enable_thinking=False`），LoRA r=16/α=32。
+- BFCL v4 工具调用（官方 ast_checker）：基座 184/200（92.0%）→ SFT 185/200（92.5%）→ SFT+GRPO 186/200（93.0%）；训练数据 ToolACE + When2Call（8-gram 去污染，不含 BFCL）。证据 `runs/bfcl_qwen3_8b_{base,sft_v2,grpo}.json`。
+- NL→MetricQL 执行反馈（项目内自建评测）：基座 68/207（32.85%）→ SFT 198/207（95.65%）；GRPO 12 步无额外变化（奖励饱和）。证据 `runs/nl2mql_eval_qwen3_8b_{base,sft,grpo}.json`。
+- 报告：`docs/training_report.md`；训练元数据 `runs/training/`；数据构建 `training/toolcall/data.py`、`training/nl2mql/dataset.py`。
+
 ## 3. 已解压或配置，但未完成全套验收
 
 | 组件 | 版本 | 当前边界 |

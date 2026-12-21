@@ -15,3 +15,5 @@ data/db/
 outputs/Meta-Lens-delivery.zip
 outputs/server-evidence.tar.gz
 runs/*.log
+data/external/
+training/runs/

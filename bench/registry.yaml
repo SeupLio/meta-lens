@@ -1,7 +1,7 @@
 # Meta-Lens public evaluation registry.
 # Status is evidence-aware: planned != downloaded != run != submitted.
 version: 3
-updated_at: "2026-12-19"
+updated_at: "2026-12-21"
 benchmarks:
   bfcl_v4:
     tier: T1
@@ -165,3 +165,23 @@ benchmarks:
     protocol: BIRD train + Spider train SFT then GRPO; n-gram decontamination; no dev/test training
     metrics: [pre_ex, post_ex, delta_ex, decontamination_overlap]
     resources: [gpu, vllm]
+  bfcl_v4_local_sft_grpo:
+    tier: T1
+    module: training
+    status: completed
+    scope: Qwen3-8B local (bf16 LoRA); BFCL v4 official 200-question slice (simple_python/multiple/parallel/irrelevance x50); base -> SFT -> GRPO
+    source: https://github.com/ShishirPatil/gorilla/tree/main/berkeley-function-call-leaderboard
+    protocol: official bfcl-eval 2026.3.23 ast_checker; training data ToolACE + When2Call with 8-gram decontamination (no BFCL questions); GRPO reward is a hand-written verifiable call matcher (no LLM judge)
+    metrics: [base_accuracy, sft_accuracy, grpo_accuracy, delta_accuracy, by_category]
+    resources: [gpu]
+    evidence: runs/bfcl_qwen3_8b_base.json, runs/bfcl_qwen3_8b_sft_v2.json, runs/bfcl_qwen3_8b_grpo.json
+  nl2mql_exec_grpo:
+    tier: T1
+    module: training
+    status: completed
+    scope: project-internal semantic layer NL->MetricQL; 574 SFT + 300 GRPO + 207 eval (held-out metrics + different phrasings); self-authored templates (process evidence, not a public benchmark)
+    source: training/nl2mql/dataset.py
+    protocol: execution-feedback reward (training/nl2mql/reward.py) on DuckDB sample lake; 8-gram decontamination; tie-tolerant ordered comparison
+    metrics: [base_exact, sft_exact, grpo_exact, decontamination_overlap, error_types]
+    resources: [gpu]
+    evidence: runs/nl2mql_eval_qwen3_8b_base.json, runs/nl2mql_eval_qwen3_8b_sft.json, runs/nl2mql_eval_qwen3_8b_grpo.json

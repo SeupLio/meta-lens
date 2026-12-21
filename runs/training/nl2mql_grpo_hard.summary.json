@@ -1,0 +1,10 @@
+{
+  "generated_at": "2026-12-21T07:51:08.117688+00:00",
+  "prompts": 300,
+  "samples": 6,
+  "temperature": 0.9,
+  "hard_prompts": 6,
+  "scored_mean_reward": 1.0891,
+  "hard_mean_reward": 0.5555,
+  "out": "/mnt/data_disk_2/lipeishuo/meta-lens/data/nl2mql/grpo_hard.jsonl"
+}

@@ -82,9 +82,11 @@ OpenDota Explorer / heroStats        KuaiRand parquet
 | 流式湖仓对账 | Kafka → Flink → Paimon：70,503 条事件、1,400 个 1 分钟窗口、1,400 行，0 不一致；500 条迟到事件侧输出 500/500 一致 | `runs/lakehouse_ecosystem.json` |
 | 流式故障恢复 | 连续 3 次 `kill -9` TaskManager，每次新实例注册、主作业与迟到作业均从 checkpoint 恢复（restored 各 +1），恢复后仍对账 0 不一致 | `runs/fault_recovery.json` |
 | TPC-H SF1 公开基准 | DuckDB 2.0.1 内存执行：lineitem 6,001,215 行，22/22 查询与参考答案一致，总耗时 6.41 s（中位 222 ms） | `runs/tpch_duckdb.json` |
-| BFCL v4 工具调用公开基准 | **170/200 = 85.0%**（simple_python 84% · multiple 86% · parallel 82% · irrelevance 88%）；官方 `bfcl-eval 2026.3.23` AST checker 判分 | `runs/bfcl_eval.json` |
+| BFCL v4 工具调用公开基准（API） | **170/200 = 85.0%**（simple_python 84% · multiple 86% · parallel 82% · irrelevance 88%）；官方 `bfcl-eval 2026.3.23` AST checker 判分 | `runs/bfcl_eval.json` |
+| BFCL v4 工具调用（本地 Qwen3-8B，SFT+GRPO） | 基座 **184/200 = 92.0%** → LoRA SFT **185/200 = 92.5%** → SFT+GRPO **186/200 = 93.0%**（simple_python 96% · multiple 94% · parallel 90% · irrelevance 92%）；官方 ast_checker 判分；训练数据 ToolACE/When2Call 8-gram 去污染 | `runs/bfcl_qwen3_8b_base.json`、`runs/bfcl_qwen3_8b_sft_v2.json`、`runs/bfcl_qwen3_8b_grpo.json` |
+| NL→MetricQL 执行反馈训练（项目内） | Qwen3-8B LoRA SFT：**32.85% → 95.65%**（68/207 → 198/207），GRPO 12 步无额外变化（奖励饱和）；自建模板 + 留出指标，仅作过程证据 | `runs/nl2mql_eval_qwen3_8b_base.json`、`runs/nl2mql_eval_qwen3_8b_sft.json`、`runs/nl2mql_eval_qwen3_8b_grpo.json` |
 | 真实 LLM 工具调用 Agent | 模型自行规划工具调用与错误恢复，5 步完成 CTR 查询，数字引用校验 `verified=true` | `runs/llm_agent_demo.json` |
-| 自动化测试 | 149 passed；P0 变异敏感性 6/6 | `runs/pytest-final.txt`、`runs/p0_mutation.json` |
+| 自动化测试 | 158 passed；P0 变异敏感性 6/6 | `runs/pytest-final.txt`、`runs/p0_mutation.json` |
 | 交互演示平台 | 真实执行 MetricQL、质量契约、对账、性能实验、流式湖仓与受控工作流 | `serve/platform/`、`outputs/platform-*.png` |
 
 > 三路径指 DWD 明细聚合、DWS 宽表、服务层预聚合表；不是 Spark/Flink/StarRocks 三套引擎对账。  
@@ -168,6 +170,29 @@ python -m bench.bfcl_eval --categories simple_python,multiple,parallel,irrelevan
 ```
 
 当前实测（`runs/bfcl_eval.json`，模型 `step-5`，200 题）：**170/200 = 85.0%**；分类：simple_python 42/50（84%）、multiple 43/50（86%）、parallel 41/50（82%）、irrelevance 44/50（88%）。其中 1 题因服务端返回 `Service temporarily unavailable` 计为失败；该结果是固定切片（每类前 50 题）的本地复现，不是官方榜单提交，也不代表 DABstep / Spider 2.0 / BIRD 等数据 Agent 端到端成绩。
+
+### 本地模型 SFT + GRPO（Qwen3-8B，GPU）
+
+`agent/local_model.py` + `bench/bfcl_eval.py --backend local` 让同一套官方题目与官方判分器可以直接评测本地模型和 LoRA 适配器。训练代码在 `training/toolcall/`：
+
+- **数据**（`training/toolcall/data.py`）：公开数据集 Team-ACE/ToolACE（Apache-2.0）解析出 8,975 条工具调用样例，nvidia/When2Call（CC-BY-4.0）过滤掉“请补充参数”的澄清式反问后保留 1,208 条无需调用样例；对 BFCL v4 全部题目做 8-gram 去污染（丢弃 84 + 8 条）；SFT 5,400 条、GRPO 500 条，互不重叠，不含任何 BFCL 题目。
+- **SFT**（`training/toolcall/sft.py`）：Qwen3-8B + LoRA r=16/α=32（可训练参数 43.6M，占 0.53%），loss 只在 assistant 回复上计算，320 步、末步 loss 0.0299。
+- **GRPO**（`training/toolcall/grpo.py`）：在 SFT 合并权重上新建 LoRA，参考模型关闭适配器；每步 4 提示 × 6 采样，奖励为手写可验证匹配器（`training/toolcall/reward.py`：格式 + 完全匹配 + 仅函数名 + 无需调用判定，无 LLM 判分），组内标准化优势 + PPO clip + KL 0.02，30 步。
+- **结果**：基座 184/200（92.0%）→ SFT 185/200（92.5%）→ SFT+GRPO **186/200（93.0%）**；分类见上表。SFT v1 曾因 When2Call 澄清式样例导致 simple_python 从 98% 跌到 64%（模型反问而不调用），过滤澄清样例并降低 no-call 占比后恢复 98%——完整记录在 [docs/training_report.md](docs/training_report.md)。
+
+```bash
+python -m training.toolcall.data                       # 需先下载 data/external/toolcall/*（hf-mirror）
+python -m training.toolcall.sft --model-path <Qwen3-8B> --data data/toolcall/sft_train.jsonl \
+  --out training/runs/toolcall_sft_qwen3_8b_v2 --batch-size 4 --grad-accum 2 --max-len 2048 --max-steps 320
+python -m training.toolcall.grpo --model-path <Qwen3-8B> --sft-adapter training/runs/toolcall_sft_qwen3_8b_v2 \
+  --prompts data/toolcall/grpo_prompts.jsonl --out training/runs/toolcall_grpo_qwen3_8b \
+  --steps 30 --prompts-per-step 4 --group-size 6 --max-new-tokens 160 --lr 5e-5
+python -m bench.bfcl_eval --backend local --model-path <Qwen3-8B> \
+  --adapter-path training/runs/toolcall_sft_qwen3_8b_v2,training/runs/toolcall_grpo_qwen3_8b \
+  --model qwen3-8b-grpo --limit 50 --batch-size 8 --out runs/bfcl_qwen3_8b_grpo.json
+```
+
+**NL→MetricQL 执行反馈训练（G-M7）**：`training/nl2mql/dataset.py` 从语义模型生成 5 类问题模板，gold 查询在 `data/sample/lake.duckdb` 上编译执行校验，按指标留出 20% 且 train/eval 用不同措辞模板，8-gram 去污染丢弃 23 条；SFT 574 条（144 步）后 Qwen3-8B 在 207 条 eval 上从 **68/207（32.85%）→ 198/207（95.65%）**（平均执行奖励 0.44 → 1.05），GRPO 12 步（执行反馈奖励）无额外变化（奖励饱和，仅 6/300 条训练提示有失败样本）。这是项目自建模板数据，只作过程证据，不是公开基准。
 
 ## 流式湖仓：Kafka → Flink → Paimon
 
@@ -262,13 +287,14 @@ done; done
 
 | 状态 | 内容 |
 |---|---|
-| 已实测 | Spark 批处理 ODS→DWD→DWS、Parquet 导出、DuckDB 服务层、5 项三路径对账、72 张指标卡、35 项蜕变、929 条编译执行、5 个血缘扰动案例、5/5 契约阻断、MetricFlow 固定样本 107/107 一致、Spark 五策略 Join 三轮实验、Kafka → Flink → Paimon 流式对账与故障恢复、TPC-H SF1 22/22、BFCL v4 工具调用 170/200（85.0%）、真实 LLM 工具调用 Agent、交互演示平台 |
+| 已实测 | Spark 批处理 ODS→DWD→DWS、Parquet 导出、DuckDB 服务层、5 项三路径对账、72 张指标卡、35 项蜕变、929 条编译执行、5 个血缘扰动案例、5/5 契约阻断、MetricFlow 固定样本 107/107 一致、Spark 五策略 Join 三轮实验、Kafka → Flink → Paimon 流式对账/迟到侧输出/3 次故障恢复、TPC-H SF1 22/22、BFCL v4 工具调用 170/200（85.0%）、本地 Qwen3-8B SFT+GRPO 186/200（93.0%）、NL→MetricQL 执行奖励 SFT 32.9%→95.7%（项目内）、真实 LLM 工具调用 Agent、交互演示平台 |
 | `adapter_ready` | Raha/Baran、TSB-AD、Squeeze/PSqueeze、mpdta/R did、ACIC 2016、BIRD 执行评分 |
 | `runnable` | 血缘扰动、OpenDota 对账 runner；OpenDota 当前无 run card，不能声称本次对账通过 |
 | `planned` | TPC-DS SF100、Nexmark |
-| `requires_api` / `requires_assets` / `requires_gpu` | DABstep、Spider 2.0、BIRD 数据 Agent 开放评测、SFT+GRPO；均未跑 |
+| `requires_api` / `requires_assets` | DABstep、Spider 2.0、BIRD 数据 Agent 开放评测；均未跑 |
+| `requires_gpu`（未跑） | BIRD/Spider 上的 NL→SQL SFT+GRPO（本项目只在语义层 NL→MetricQL 与 BFCL 工具调用上完成了 SFT+GRPO） |
 
-没有 root/Docker，因此 StarRocks 由 DuckDB + Parquet 只读服务层替代；StarRocks、Airflow、Marquez、Superset、Tableau Public、Steam、MovieLens、GPU 训练均未部署或未接入。流式生态是单机 6 万事件验证，不是生产吞吐或 Exactly-once 形式化证明；TPC-H 是 SF1 单机内存基准，不是 SF100/集群成绩。BFCL v4 200 题是本地固定切片复现（非官方榜单提交）；DABstep / Spider 2.0 / BIRD 等数据 Agent 端到端榜单成绩和 SFT+GRPO 提升均未产生。
+没有 root/Docker，因此 StarRocks 由 DuckDB + Parquet 只读服务层替代；StarRocks、Airflow、Marquez、Superset、Tableau Public、Steam、MovieLens 均未部署或未接入。流式生态是单机 7 万事件验证，不是生产吞吐或 Exactly-once 形式化证明；TPC-H 是 SF1 单机内存基准，不是 SF100/集群成绩。BFCL v4 200 题是本地固定切片复现（非官方榜单提交）；GPU 上已完成 Qwen3-8B 的 LoRA SFT+GRPO（BFCL 92.0%→93.0%，提升有限，因基座已强且 GRPO 奖励方差小）；NL→MetricQL 执行奖励 SFT 的 32.9%→95.7% 来自项目自建模板评测，只作过程证据；DABstep / Spider 2.0 / BIRD 等数据 Agent 端到端榜单成绩与 BIRD/Spider 上的 NL→SQL 训练均未产生。
 
 ## 目录导航
 
@@ -286,7 +312,11 @@ done; done
 | [scripts/verify_lakehouse.py](scripts/verify_lakehouse.py) | 流批对账证据采集 |
 | [scripts/fault_recovery.py](scripts/fault_recovery.py) | 多次 TaskManager 故障恢复 + 迟到侧输出实验 |
 | [bench/tpch_duckdb.py](bench/tpch_duckdb.py) | TPC-H SF1 公开基准（DuckDB） |
-| [bench/bfcl_eval.py](bench/bfcl_eval.py) | BFCL v4 工具调用公开基准（官方 ast_checker 判分） |
+| [bench/bfcl_eval.py](bench/bfcl_eval.py) | BFCL v4 工具调用公开基准（官方 ast_checker 判分，支持本地模型/多适配器批量评测） |
+| [agent/local_model.py](agent/local_model.py) | 本地 HuggingFace 模型后端（tools 模板、`<tool_call>`/XML 解析、多 LoRA 顺序合并） |
+| [training/toolcall](training/toolcall) | 工具调用 SFT / GRPO / 数据构建 / 可验证奖励 / 困难提示挖掘 |
+| [training/nl2mql](training/nl2mql) | NL→MetricQL 数据构建、执行反馈奖励、本地评测 |
+| [docs/training_report.md](docs/training_report.md) | GPU 训练实验报告（数据、方法、结果、踩坑与边界） |
 | [bench/data/bfcl](bench/data/bfcl) | BFCL v4 官方题目与 possible_answer |
 | [agent/llm_agent.py](agent/llm_agent.py) | 真实 LLM 工具调用 Agent（规划 / 工具错误恢复 / 引用校验） |
 | [agent/llm_client.py](agent/llm_client.py) | OpenAI 兼容 Chat Completions 客户端（标准库实现） |
@@ -298,7 +328,10 @@ done; done
 | [runs/lakehouse_ecosystem.json](runs/lakehouse_ecosystem.json) | 流式湖仓与流批对账证据 |
 | [runs/fault_recovery.json](runs/fault_recovery.json) | TaskManager 故障恢复证据 |
 | [runs/tpch_duckdb.json](runs/tpch_duckdb.json) | TPC-H SF1 基准结果 |
-| [runs/bfcl_eval.json](runs/bfcl_eval.json) | BFCL v4 200 题评测结果与逐题明细 |
+| [runs/bfcl_eval.json](runs/bfcl_eval.json) | BFCL v4 200 题评测结果（API 模型 step-5）与逐题明细 |
+| [runs/bfcl_qwen3_8b_base.json](runs/bfcl_qwen3_8b_base.json) / [sft_v2](runs/bfcl_qwen3_8b_sft_v2.json) / [grpo](runs/bfcl_qwen3_8b_grpo.json) | 本地 Qwen3-8B 基座 / SFT / SFT+GRPO 的 BFCL v4 结果 |
+| [runs/nl2mql_eval_qwen3_8b_base.json](runs/nl2mql_eval_qwen3_8b_base.json) / [sft](runs/nl2mql_eval_qwen3_8b_sft.json) / [grpo](runs/nl2mql_eval_qwen3_8b_grpo.json) | NL→MetricQL 执行奖励评测结果（项目内） |
+| [runs/training](runs/training) | 训练元数据、去污染统计与困难提示挖掘摘要 |
 | [runs/llm_agent_demo.json](runs/llm_agent_demo.json) | 真实 LLM Agent 工具调用轨迹与校验结果 |
 | [lineage](lineage) | 列级血缘抽取与影响分析 |
 | [quality](quality) | 数据契约与坏数据演示 |

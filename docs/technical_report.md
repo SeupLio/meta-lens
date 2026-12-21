@@ -31,7 +31,7 @@ Meta-Lens 面向“指标口径统一、结果可追溯、变更可分析”的�
 - 语义工具白名单和报告数字引用校验。
 - T1/T2/T3 评测 runner 与状态登记。
 
-不在当前实测范围：Nexmark 吞吐/p99、StarRocks 服务、Airflow 调度、Marquez 血缘平台、Superset/Tableau 看板、官方榜单提交、GPU 训练。Kafka → Flink → Paimon 流式生态已在服务器单机部署并跑通（见 5.6）；BFCL v4 工具调用已完成本地 200 题复现（见 5.8，非官方榜单提交）。
+不在当前实测范围：Nexmark 吞吐/p99、StarRocks 服务、Airflow 调度、Marquez 血缘平台、Superset/Tableau 看板、官方榜单提交、BIRD/Spider 上的 NL→SQL 训练。Kafka → Flink → Paimon 流式生态已在服务器单机部署并跑通（见 5.6）；BFCL v4 工具调用已完成本地 200 题复现（见 5.8，非官方榜单提交）；GPU 上的 Qwen3-8B SFT+GRPO 与 NL→MetricQL 执行反馈训练见 5.9。
 
 ## 3. 工程决策
 
@@ -255,7 +255,9 @@ P0 修复另外做了变异敏感性检查：重新注入 6 个旧缺陷后，�
 | ACIC 2016 | `adapter_ready` | 未跑；无 ATE 偏差或 CI 覆盖率 |
 | OpenDota 对账 | `runnable` | runner 可执行；当前归档无 run card，不能声明本次对账通过 |
 | DABstep / Spider 2.0 / BIRD | `requires_api` / `requires_assets` / `adapter_ready` | 未跑；无公开榜单成绩 |
-| SFT + GRPO | `requires_gpu` | 未跑；只有奖励函数与评测设计 |
+| SFT + GRPO（BFCL 工具调用） | `completed`（本地切片） | Qwen3-8B：基座 184/200（92.0%）→ SFT 185/200（92.5%）→ SFT+GRPO 186/200（93.0%）；官方 ast_checker 判分 |
+| NL→MetricQL 执行反馈（项目内） | `completed`（自建数据） | 基座 68/207（32.85%）→ SFT 198/207（95.65%）；GRPO 无额外变化（奖励饱和）；仅过程证据 |
+| BIRD/Spider NL→SQL SFT+GRPO | `requires_gpu` | 未跑 |
 
 ### 5.8 真实 LLM 工具调用 Agent 与 BFCL v4 公开基准
 
@@ -271,6 +273,35 @@ P0 修复另外做了变异敏感性检查：重新注入 6 个旧缺陷后，�
 - 题目与 `possible_answer` 为官方 BFCL v4 数据（`bench/data/bfcl/`）；判分直接调用官方 `bfcl-eval 2026.3.23` 的 `bfcl_eval.eval_checker.ast_eval.ast_checker`，irrelevance 按官方“不得输出函数调用”规则。脚本只做 OpenAI tools 的 schema 转换、调用模型与结果汇总。
 - 固定切片：每类前 50 题，共 200 题，模型 `step-5`，temperature=0，4 并发；结果 **170/200 = 85.0%**：simple_python 42/50（84%）、multiple 43/50（86%）、parallel 41/50（82%）、irrelevance 44/50（88%）。失败原因分布：漏调用/多调用（wrong_count）、参数值或嵌套类型不符、irrelevance 误调用；其中 1 题因服务端返回 `Service temporarily unavailable` 计为失败。
 - **边界**：这是本地固定切片复现，不是官方 leaderboard 提交，也不代表 DABstep / Spider 2.0 / BIRD 等端到端数据 Agent 成绩；BFCL 只衡量函数调用选择与参数生成。
+
+### 5.9 GPU 训练实验：Qwen3-8B LoRA SFT + GRPO
+
+服务器有 3 × A100-SXM4-80GB（`nvidia-smi` 因 NVML 用户态库 580.196 与内核模块 580.178.04 版本不一致报错，但 `libcuda` 正常，用匹配的 `libnvidia-ml.so.580.178.04` 修复查询）；环境为 torch 2.14.0+cu130、transformers 5.22.2、peft 0.22.0。完整报告见 [training_report.md](training_report.md)。
+
+**实验 A（权威公开基准 BFCL v4）**：
+
+- 数据：Team-ACE/ToolACE（Apache-2.0）8,975 条工具调用 + nvidia/When2Call（CC-BY-4.0）过滤澄清式反问后 1,208 条无需调用；对 BFCL v4 全部题目做 8-gram 去污染（丢弃 84 + 8 条）；SFT 5,400 条、GRPO 500 条，互不重叠，不含 BFCL 题目。
+- SFT：Qwen3-8B + LoRA r=16/α=32（可训练 43.6M，0.53%），loss 只在 assistant 回复，batch 4×2，梯度检查点，max_len 2048，320 步（末步 loss 0.0299）。
+- GRPO：在 SFT 合并权重上新建 LoRA，参考模型关闭适配器；每步 4 提示 × 6 采样，手写可验证奖励（格式/完全匹配/函数名/无需调用），组内标准化优势 + PPO clip(0.2) + KL 0.02，30 步。
+- 评测：`bench/bfcl_eval.py --backend local` + 官方 `bfcl-eval 2026.3.23` ast_checker，BFCL v4 200 题切片：
+
+| 阶段 | 总通过 | simple_python | multiple | parallel | irrelevance |
+|---|---|---|---|---|---|
+| 基座 Qwen3-8B | 184/200 (92.0%) | 49/50 | 46/50 | 44/50 | 45/50 |
+| SFT v1（1,200 未过滤 no-call） | 168/200 (84.0%) | 32/50 | 41/50 | 46/50 | 49/50 |
+| SFT v2（400 过滤后 no-call） | 185/200 (92.5%) | 49/50 | 47/50 | 46/50 | 43/50 |
+| SFT v2 + GRPO | **186/200 (93.0%)** | 48/50 | 47/50 | 45/50 | 46/50 |
+
+- 真实踩坑：SFT v1 在 simple_python 上 18 题输出澄清反问（“请补充单位”）而非调用工具，定位为 When2Call 未过滤澄清式样例造成分布偏移；过滤后恢复 98%。GRPO 在 SFT 已强的提示上优势为 0（多数组满奖励），提升有限。
+- 边界：本地固定切片复现，非官方榜单提交；GRPO 奖励是手写匹配器而非官方 checker；未评测 simple_javascript、live、multi_turn 类别，未做多随机种子方差。
+
+**实验 B（项目语义层 NL→MetricQL，过程证据）**：
+
+- `training/nl2mql/dataset.py` 生成 5 类模板问题，gold 查询经 `MetricCompiler` + `data/sample/lake.duckdb` 编译执行校验；按指标留出 20% 且 train/eval 不同措辞模板；8-gram 去污染丢弃 23 条；SFT 574、GRPO 300、eval 207。
+- SFT（同一 `training.toolcall.sft`，`target=text`）144 步后：**68/207（32.85%）→ 198/207（95.65%）**，平均执行奖励 0.44 → 1.05；基座主要错误为编造 `time` 过滤（compile_error 99）与维度引用错误（dim_wrong 38）。
+- 奖励修复：`order_by` 存在并列值（tie）时 SQL 返回顺序不保证，`training/nl2mql/reward.py` 改为“结果集相同且整体按排序键有序”即视为一致，并补充单测。
+- GRPO（`--reward metricql`）：对 300 条训练提示各采样 6 次，平均奖励 1.0891，仅 6 条出现失败样本；用这 6 条跑 12 步 GRPO 后评测仍为 198/207（无额外变化）——如实记录为奖励饱和、GRPO 信号不足。
+- 边界：自建模板 + 2.6MB 样例库，不是公开基准，只作执行反馈奖励链路的过程证据。
 
 ## 6. 复现与可信度
 
@@ -301,7 +332,7 @@ P0 修复另外做了变异敏感性检查：重新注入 6 个旧缺陷后，�
 - Spark 五策略 Join 实验已跑并归档，但只是单机 `local[48]`、254 万行规模的三轮实验，不是分布式集群或 TPC-DS 性能结论；小文件治理前后对比仍缺失。
 - 展示页中的 RCA 分解是观察性前后期对比，不是因果效应。
 - 受控分析工作流展示报告已通过引用校验；但只有固定问题闭环，仍缺 10 题端到端验收与公开基准，也没有真实 LLM 规划与错误恢复。
-- 没有 Helmsman replay、DABstep / Spider 2.0 / BIRD 端到端数据 Agent 榜单、GPU 训练或模型提升数据；BFCL v4 工具调用已完成 200 题本地复现（85.0%）。
+- 没有 Helmsman replay、DABstep / Spider 2.0 / BIRD 端到端数据 Agent 榜单、BIRD/Spider NL→SQL 训练数据；BFCL v4 工具调用已完成 200 题本地复现（API 模型 85.0%；本地 Qwen3-8B 基座 92.0% → SFT+GRPO 93.0%，提升有限）。
 
 ### 7.3 建议优先级
 
@@ -310,7 +341,7 @@ P0 修复另外做了变异敏感性检查：重新注入 6 个旧缺陷后，�
 3. 在有资源环境跑 TPC-DS，先校验结果再报告性能。
 4. 获取 TSB-AD、Squeeze、Raha/Baran、mpdta 官方数据并运行 T2。
 5. 部署调度与血缘平台，完成 Airflow/Marquez 验收。
-6. 流式生态已完成流批对账、迟到侧输出与 3 次故障恢复，下一步只剩 StarRocks 双湖表；真实 LLM Agent 与 BFCL v4 已完成，下一步推进 DABstep / Spider 2.0 / BIRD 端到端榜单与 GPU 训练。
+6. 流式生态已完成流批对账、迟到侧输出与 3 次故障恢复，下一步只剩 StarRocks 双湖表；真实 LLM Agent、BFCL v4 与 GPU 训练（Qwen3-8B SFT+GRPO、NL→MetricQL 执行奖励）已完成，下一步推进 DABstep / Spider 2.0 / BIRD 端到端榜单与 BIRD/Spider NL→SQL 训练。
 
 ## 8. 结论
 

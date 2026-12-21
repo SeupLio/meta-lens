@@ -1,0 +1,72 @@
+{
+  "task": "toolcall_sft",
+  "generated_at": "2026-12-21T06:46:23.756115+00:00",
+  "base_model": "Qwen3-8B",
+  "adapter_dir": "training/runs/toolcall_sft_qwen3_8b_v2",
+  "args": {
+    "model_path": "/mnt/data_disk/home/lipeishuo/gameemo/models/Qwen3-8B",
+    "data": "data/toolcall/sft_train.jsonl",
+    "out": "training/runs/toolcall_sft_qwen3_8b_v2",
+    "epochs": 1.0,
+    "lr": 0.0001,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "batch_size": 4,
+    "grad_accum": 2,
+    "max_len": 2048,
+    "limit": 0,
+    "max_steps": 320,
+    "seed": 42,
+    "log_every": 25,
+    "no_grad_checkpoint": false
+  },
+  "rows": 5400,
+  "encoded": 5395,
+  "skipped_too_long": 5,
+  "trainable_params": 43646976,
+  "total_params": 8234382336,
+  "steps": 320,
+  "elapsed_s": 1579.4,
+  "history_head": [
+    {
+      "step": 1,
+      "loss": 0.3744,
+      "lr": 2.222e-05,
+      "elapsed_s": 16.4
+    },
+    {
+      "step": 25,
+      "loss": 0.0062,
+      "lr": 9.935e-05,
+      "elapsed_s": 149.8
+    },
+    {
+      "step": 50,
+      "loss": 0.0233,
+      "lr": 9.577e-05,
+      "elapsed_s": 292.6
+    }
+  ],
+  "history_tail": [
+    {
+      "step": 275,
+      "loss": 0.014,
+      "lr": 5.08e-06,
+      "elapsed_s": 1425.3
+    },
+    {
+      "step": 300,
+      "loss": 0.0223,
+      "lr": 1.02e-06,
+      "elapsed_s": 1510.8
+    },
+    {
+      "step": 320,
+      "loss": 0.0299,
+      "lr": 0.0,
+      "elapsed_s": 1579.0
+    }
+  ],
+  "history_steps": 14
+}
